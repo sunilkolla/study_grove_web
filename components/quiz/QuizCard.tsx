@@ -1,16 +1,20 @@
 "use client";
 
+import { useRef } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   ChevronRight,
+  Maximize2,
+  Minimize2,
   Sparkles,
   Volume2,
   VolumeX,
   XCircle,
 } from "lucide-react";
 import { SubjectIcon } from "@/components/common/SubjectIcon";
+import { useElementFullscreen } from "@/hooks/useElementFullscreen";
 import type { PracticeQuestion } from "@/types";
 import { FormattedQuestionText } from "@/lib/quiz/formatQuestionText";
 import { QuizDiagram } from "./QuizDiagram";
@@ -71,6 +75,9 @@ export function QuizCard({
   const progressSegments = questionTotal;
   const canGoPrevious = questionIndex > 0;
   const canGoNext = questionIndex < questionTotal - 1;
+  const cardRef = useRef<HTMLElement>(null);
+  const { isFullscreen, toggle: toggleFullscreen } =
+    useElementFullscreen(cardRef);
 
   const segmentColor = (i: number): string => {
     let outcome: boolean | null = questionResults?.[i] ?? null;
@@ -90,7 +97,10 @@ export function QuizCard({
   };
 
   return (
-    <article className="relative space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors dark:border-[#2e4a73] dark:bg-[#273853] sm:p-6">
+    <article
+      ref={cardRef}
+      className="quiz-card relative space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors dark:border-[#2e4a73] dark:bg-[#273853] sm:p-6"
+    >
       {floatingXp !== null && (
         <div
           className="pointer-events-none absolute left-1/2 top-4 z-30 -translate-x-1/2 animate-bounce"
@@ -136,8 +146,26 @@ export function QuizCard({
             </span>
           )}
           <span className="text-xs font-medium text-slate-500 dark:text-[#a0b9d9]">
-            {questionIndex + 1} of {questionTotal}
+            {questionIndex + 1} / {questionTotal}
           </span>
+          <button
+            type="button"
+            onClick={() => void toggleFullscreen()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-[#2e4a73] dark:bg-[#1a2437] dark:text-[#cdd9ea] dark:hover:bg-[#273853]"
+            aria-label={
+              isFullscreen
+                ? "Exit full screen (Escape)"
+                : "Enter full screen"
+            }
+            aria-pressed={isFullscreen}
+          >
+            {isFullscreen ? (
+              <Minimize2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            ) : (
+              <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            )}
+            {isFullscreen ? "Exit full screen" : "Full screen"}
+          </button>
           <button
             type="button"
             onClick={onToggleSound}

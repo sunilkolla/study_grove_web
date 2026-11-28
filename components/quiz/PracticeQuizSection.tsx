@@ -31,6 +31,8 @@ type PracticeQuizSectionProps = {
   onQuestionAnswered: (isCorrect: boolean, xp: number) => void;
   pinnedBySubject?: Record<SyllabusSubjectCode, string>;
   onPinTopic?: (syllabusSubject: SyllabusSubjectCode) => void;
+  /** Keep syllabus pin panel aligned with the active subject tab */
+  onSyllabusSubjectSync?: (syllabusSubject: SyllabusSubjectCode) => void;
   syllabusPanel?: ReactNode;
 };
 
@@ -42,6 +44,7 @@ export function PracticeQuizSection({
   onQuestionAnswered,
   pinnedBySubject,
   onPinTopic,
+  onSyllabusSubjectSync,
   syllabusPanel,
 }: PracticeQuizSectionProps) {
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>("ALL");
@@ -148,10 +151,30 @@ export function PracticeQuizSection({
     setSubjectFilter(filter);
     setActiveIndex(0);
     resetQuestionState();
+    const syllabusCode = subjectFilterToSyllabusCode(filter);
+    if (syllabusCode) {
+      onSyllabusSubjectSync?.(syllabusCode);
+    }
   };
 
   useEffect(() => {
-    setSubjectFilter("ALL");
+    if (practiceScope.mode === "subtopic") {
+      setSubjectFilter(practiceScope.subtopic.subject);
+    } else if (practiceScope.mode === "mainTopic") {
+      const st = getSubtopicById(practiceScope.subtopicIds[0] ?? "");
+      setSubjectFilter(
+        st && QUIZ_SUBJECT_FILTERS.includes(st.subject)
+          ? st.subject
+          : "ALL",
+      );
+    } else if (practiceScope.mode === "subject") {
+      const code = practiceScope.subject as SubjectFilter;
+      setSubjectFilter(
+        QUIZ_SUBJECT_FILTERS.includes(code) ? code : "ALL",
+      );
+    } else {
+      setSubjectFilter("ALL");
+    }
     setActiveIndex(0);
     resetQuestionState();
   }, [yearGroup, practiceScope, resetQuestionState]);
@@ -193,6 +216,7 @@ export function PracticeQuizSection({
   const showPinnedBar = Boolean(activeSyllabusSubject && onPinTopic);
 
   const scopeHint =
+    subjectFilter !== "ALL" &&
     !showPinnedBar &&
     (practiceScope.mode === "subtopic"
       ? `Practising ${practiceScope.subtopic.code} ${practiceScope.subtopic.name}`
@@ -217,12 +241,7 @@ export function PracticeQuizSection({
         {visibleSubjectFilters.map((sub) => {
           const count =
             sub === "ALL"
-              ? questionsForSubjectFilter(
-                  questions,
-                  practiceScope,
-                  "ALL",
-                  SUBTOPICS_BY_ID,
-                ).length
+              ? questions.length
               : subjectQuestionCount(questions, sub);
           const disabled = sub !== "ALL" && count === 0;
           return (

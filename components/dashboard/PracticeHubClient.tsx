@@ -123,6 +123,7 @@ export function PracticeHubClient({
         topicMasteryPercent={bannerSubtopic?.masteryPercent}
         pinnedBySubject={topic.currentBySubject}
         onPinTopic={handlePinForSubject}
+        onSyllabusSubjectSync={topic.setSyllabusSubject}
         syllabusPanel={
           <SyllabusNavigatorPanel open={topic.showSyllabus}>
             <SyllabusNavigator

@@ -7,8 +7,27 @@ import type { SubjectFilter } from "@/lib/quiz/subjectFilters";
 import type { PracticeQuestion, SubjectCode } from "@/types";
 
 /**
- * ALL → respect pinned syllabus scope; a subject chip → full year pool for that subject.
+ * ALL → full practice pool (all subjects). A subject chip → that subject only.
  */
+function scopeMatchesSubjectFilter(
+  scope: TopicPracticeScope,
+  subjectFilter: SubjectFilter,
+  subtopicsById: Map<string, SyllabusSubtopic>,
+): boolean {
+  if (subjectFilter === "ALL") return false;
+  if (scope.mode === "subtopic") {
+    return scope.subtopic.subject === subjectFilter;
+  }
+  if (scope.mode === "mainTopic" && scope.subtopicIds.length > 0) {
+    const st = subtopicsById.get(scope.subtopicIds[0]);
+    return st?.subject === subjectFilter;
+  }
+  if (scope.mode === "subject") {
+    return scope.subject === subjectFilter;
+  }
+  return false;
+}
+
 export function questionsForSubjectFilter(
   questions: PracticeQuestion[],
   scope: TopicPracticeScope,
@@ -16,9 +35,13 @@ export function questionsForSubjectFilter(
   subtopicsById: Map<string, SyllabusSubtopic>,
 ): PracticeQuestion[] {
   if (subjectFilter === "ALL") {
-    return filterQuestionsForScope(questions, scope, subtopicsById);
+    return questions;
   }
-  return questions.filter((q) => q.subject === subjectFilter);
+  const bySubject = questions.filter((q) => q.subject === subjectFilter);
+  if (scopeMatchesSubjectFilter(scope, subjectFilter, subtopicsById)) {
+    return filterQuestionsForScope(bySubject, scope, subtopicsById);
+  }
+  return bySubject;
 }
 
 export function countBySubject(
