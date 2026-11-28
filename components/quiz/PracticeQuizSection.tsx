@@ -236,7 +236,7 @@ export function PracticeQuizSection({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 gap-y-2 pb-1">
+      <div className="flex flex-col items-stretch gap-2 pb-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-y-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 overflow-x-auto text-xs">
         {visibleSubjectFilters.map((sub) => {
           const count =

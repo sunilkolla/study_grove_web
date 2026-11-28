@@ -113,7 +113,7 @@ export function QuizCard({
         </div>
       )}
 
-      <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-3 dark:border-[#2e4a73] sm:flex-row sm:items-start">
+      <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-3 dark:border-[#2e4a73] sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 px-2.5 py-1 font-bold text-violet-900 dark:bg-violet-950/60 dark:text-violet-200">
             <SubjectIcon subject={question.subject} size="sm" />
@@ -164,7 +164,9 @@ export function QuizCard({
             ) : (
               <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
             )}
-            {isFullscreen ? "Exit full screen" : "Full screen"}
+            <span className="hidden sm:inline">
+              {isFullscreen ? "Exit full screen" : "Full screen"}
+            </span>
           </button>
           <button
             type="button"

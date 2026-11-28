@@ -269,7 +269,7 @@ export function SyllabusNavigator({
       )}
 
       <div
-        className={`grid gap-3 ${
+        className={`grid grid-cols-1 gap-3 ${
           subjectPinFlow
             ? "lg:grid-cols-[minmax(0,220px)_1fr]"
             : "lg:grid-cols-[minmax(0,280px)_1fr]"

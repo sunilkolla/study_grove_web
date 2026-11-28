@@ -40,6 +40,8 @@ import type {
   UserStats,
 } from "@/types";
 import { ContextDock } from "./ContextDock";
+import { ContextDockSheet } from "./ContextDockSheet";
+import { MobileNavDrawer } from "./MobileNavDrawer";
 import { SidebarNav } from "./SidebarNav";
 import { TopHeader } from "./TopHeader";
 
@@ -56,6 +58,8 @@ export function AppShellClient({ children }: AppShellClientProps) {
   const [groveModalOpen, setGroveModalOpen] = useState(false);
   const [forestTrees, setForestTrees] = useState<ForestTree[]>([]);
   const [focusToast, setFocusToast] = useState<string | null>(null);
+  const [navOpen, setNavOpen] = useState(false);
+  const [dockOpen, setDockOpen] = useState(false);
   const focusToastTimerRef = useRef<number | null>(null);
   const pendingFocusSubjectRef = useRef<SubjectCode | null>(null);
   const pendingFocusModeRef = useRef<FocusMode | null>(null);
@@ -113,6 +117,11 @@ export function AppShellClient({ children }: AppShellClientProps) {
     window.addEventListener(TASKS_CHANGED, onTasksChanged);
     return () => window.removeEventListener(TASKS_CHANGED, onTasksChanged);
   }, [pathname, syncTasks]);
+
+  useEffect(() => {
+    setNavOpen(false);
+    setDockOpen(false);
+  }, [pathname]);
 
   const handleToggleTask = useCallback(
     async (taskId: string) => {
@@ -262,6 +271,14 @@ export function AppShellClient({ children }: AppShellClientProps) {
         onOpenGrove={() => setGroveModalOpen(true)}
       />
 
+      <MobileNavDrawer
+        open={navOpen}
+        onClose={() => setNavOpen(false)}
+        forestTreesCount={headerStats.forestTreesCount}
+        examBoard={headerStats.examBoard}
+        onOpenGrove={() => setGroveModalOpen(true)}
+      />
+
       <div className="flex min-w-0 flex-1 flex-col">
         <TopHeader
           stats={headerStats}
@@ -270,13 +287,16 @@ export function AppShellClient({ children }: AppShellClientProps) {
           focusTimerLabel={focusIsLive ? focusTimer.formattedTime : null}
           focusTimerSubject={focusHeaderSubtitle}
           onFocusTimerClick={() => focusTimer.toggleFocus()}
+          onOpenNav={() => setNavOpen(true)}
+          onOpenDock={() => setDockOpen(true)}
         />
 
         <div className="flex min-h-0 flex-1">
-          <main className="min-w-0 flex-1 overflow-y-auto bg-[#F8FAFC] p-6 dark:bg-[#141c2b]">
+          <main className="min-w-0 flex-1 overflow-y-auto bg-[#F8FAFC] p-4 dark:bg-[#141c2b] sm:p-5 xl:p-6">
             {children}
           </main>
           <ContextDock
+            className="sticky top-0 hidden h-[calc(100vh-4rem)] w-[320px] xl:flex"
             stats={dockStats}
             tasks={tasks}
             onToggleTask={(id) => void handleToggleTask(id)}
@@ -285,6 +305,22 @@ export function AppShellClient({ children }: AppShellClientProps) {
           />
         </div>
       </div>
+
+      <ContextDockSheet open={dockOpen} onClose={() => setDockOpen(false)}>
+        <ContextDock
+          className="h-full w-full border-l-0"
+          stats={dockStats}
+          tasks={tasks}
+          onToggleTask={(id) => void handleToggleTask(id)}
+          onAddTask={(input) => {
+            void handleAddTask(input);
+          }}
+          onQuickPractice={() => {
+            handleQuickPractice();
+            setDockOpen(false);
+          }}
+        />
+      </ContextDockSheet>
 
       <FloatingFocusBubble
         todayFocusMins={dockStats.todayFocusMins}

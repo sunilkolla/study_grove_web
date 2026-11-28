@@ -5,8 +5,10 @@ import { useState } from "react";
 import {
   Award,
   Bell,
+  CheckSquare,
   Clock,
   Flame,
+  Menu,
   Search,
 } from "lucide-react";
 import { ThemeSwitcher } from "@/components/common/ThemeSwitcher";
@@ -21,6 +23,8 @@ type TopHeaderProps = {
   focusTimerLabel?: string | null;
   focusTimerSubject?: string | null;
   onFocusTimerClick?: () => void;
+  onOpenNav?: () => void;
+  onOpenDock?: () => void;
 };
 
 export function TopHeader({
@@ -30,6 +34,8 @@ export function TopHeader({
   focusTimerLabel,
   focusTimerSubject,
   onFocusTimerClick,
+  onOpenNav,
+  onOpenDock,
 }: TopHeaderProps) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -46,8 +52,19 @@ export function TopHeader({
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md transition-colors duration-200 dark:border-[#2e4a73]/60 dark:bg-[#1a2437]/95 sm:gap-6 sm:px-6">
-      <div className="relative max-w-md flex-1">
+    <header className="safe-area-top sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 px-3 backdrop-blur-md transition-colors duration-200 dark:border-[#2e4a73]/60 dark:bg-[#1a2437]/95 sm:gap-4 sm:px-4 lg:gap-6 lg:px-6">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        {onOpenNav && (
+          <button
+            type="button"
+            onClick={onOpenNav}
+            className="inline-flex shrink-0 rounded-lg border border-slate-200 bg-white p-2 text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden dark:border-[#2e4a73] dark:bg-[#273853] dark:text-[#cdd9ea]"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="h-5 w-5" aria-hidden />
+          </button>
+        )}
+        <div className="relative min-w-0 flex-1 lg:max-w-md">
         <label htmlFor="global-search" className="sr-only">
           Search topics, formulas, or exam boards
         </label>
@@ -63,9 +80,21 @@ export function TopHeader({
         <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-400 dark:border-[#2e4a73] dark:bg-[#1a2437] dark:text-[#a0b9d9] sm:inline">
           ⌘K
         </kbd>
+        </div>
       </div>
 
-      <div className="relative flex shrink-0 items-center gap-2 sm:gap-3">
+      <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2 lg:gap-3">
+        {onOpenDock && (
+          <button
+            type="button"
+            onClick={onOpenDock}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 xl:hidden dark:border-[#2e4a73] dark:bg-[#273853] dark:text-[#cdd9ea]"
+            aria-label="Open today's targets and tasks"
+          >
+            <CheckSquare className="h-4 w-4 text-[#10B981]" aria-hidden />
+            <span className="hidden sm:inline">Tasks</span>
+          </button>
+        )}
         <div
           className="hidden items-center rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 md:flex dark:border-[#2e4a73] dark:bg-[#273853]"
           title="Year group — edit in profile"

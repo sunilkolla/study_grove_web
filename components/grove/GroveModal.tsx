@@ -81,7 +81,7 @@ export function GroveModal({ isOpen, onClose, trees, stats }: GroveModalProps) {
       aria-modal="true"
       aria-labelledby="grove-modal-title"
     >
-      <div className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-emerald-700/50 bg-[#142823] p-6 text-white shadow-2xl dark:bg-[#0f1f1b]">
+      <div className="relative flex max-h-[90dvh] w-[min(100%,42rem)] flex-col overflow-hidden rounded-3xl border border-emerald-700/50 bg-[#142823] p-4 text-white shadow-2xl sm:p-6 dark:bg-[#0f1f1b]">
         <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-emerald-500/20 blur-3xl" />
 
         <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-3">

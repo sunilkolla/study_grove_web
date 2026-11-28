@@ -97,7 +97,7 @@ export function FocusTimerModal({
       aria-modal="true"
       aria-labelledby="focus-timer-title"
     >
-      <div className="relative flex w-full max-w-lg flex-col justify-between overflow-hidden rounded-3xl border border-[#395e90]/60 bg-[#1a2437] p-6 text-white shadow-2xl">
+      <div className="relative flex max-h-[90dvh] w-[min(100%,32rem)] flex-col justify-between overflow-y-auto rounded-3xl border border-[#395e90]/60 bg-[#1a2437] p-4 text-white shadow-2xl sm:p-6">
         <div className="pointer-events-none absolute top-0 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[#395e90]/25 blur-3xl" />
 
         <div className="z-10 flex items-center justify-between border-b border-white/10 pb-3">

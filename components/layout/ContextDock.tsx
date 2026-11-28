@@ -38,6 +38,7 @@ type ContextDockProps = {
   onToggleTask: (taskId: string) => void;
   onAddTask: (input: CreateTaskInput) => void;
   onQuickPractice: () => void;
+  className?: string;
 };
 
 export function ContextDock({
@@ -46,6 +47,7 @@ export function ContextDock({
   onToggleTask,
   onAddTask,
   onQuickPractice,
+  className = "",
 }: ContextDockProps) {
   const [taskFilter, setTaskFilter] = useState<TaskListFilter>("all");
   const [isAddingTask, setIsAddingTask] = useState(false);
@@ -123,7 +125,7 @@ export function ContextDock({
 
   return (
     <aside
-      className="sticky top-0 flex h-[calc(100vh-4rem)] w-[320px] shrink-0 flex-col overflow-y-auto border-l border-slate-200/80 bg-white p-4 transition-colors duration-200 select-none dark:border-[#2e4a73]/60 dark:bg-[#1a2437]"
+      className={`flex shrink-0 flex-col overflow-y-auto border-l border-slate-200/80 bg-white p-4 transition-colors duration-200 select-none dark:border-[#2e4a73]/60 dark:bg-[#1a2437] ${className}`}
       aria-label="Practice target and tasks"
     >
       <div className="space-y-4">
