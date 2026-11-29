@@ -27,7 +27,19 @@ export const YEAR9_TOPICS: Record<
     questionIds: year9BiologyQuestions.map((q) => q.id),
   },
   CHEMISTRY: {
-    subtopicCodes: ["1.1", "1.2", "2.2"],
+    subtopicCodes: [
+      "1.1",
+      "1.2",
+      "2.2",
+      "1.5",
+      "1.6",
+      "1.7",
+      "1.10",
+      "1.12",
+      "1.13",
+      "1.14",
+      "1.15",
+    ],
     questionIds: year9ChemistryQuestions.map((q) => q.id),
   },
   PHYSICS: {

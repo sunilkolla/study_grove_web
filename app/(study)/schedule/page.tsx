@@ -1,28 +1,28 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ScheduleHubClient } from "@/components/schedule/ScheduleHubClient";
-import { todayIso } from "@/lib/revisionDates";
-import { buildDailySuggestions } from "@/services/revisionSuggester";
-import { fetchAcademicYearPlan } from "@/services/scheduleService";
+import { SchedulePage as SchedulePageClient } from "@/components/schedule/SchedulePage";
 import { fetchTasks, getWeekProgress } from "@/services/taskService";
+import { fetchUserStats } from "@/services/userService";
 
-export default async function SchedulePage() {
+export default async function ScheduleRoutePage() {
   await connection();
-  const today = todayIso();
-  const [tasks, plan, weekProgress, suggestions] = await Promise.all([
+  const [tasks, weekProgress, user] = await Promise.all([
     fetchTasks(),
-    fetchAcademicYearPlan(),
     getWeekProgress(),
-    buildDailySuggestions(today),
+    fetchUserStats(),
   ]);
 
   return (
     <Suspense fallback={<p className="p-6 text-sm text-slate-500">Loading schedule…</p>}>
-      <ScheduleHubClient
+      <SchedulePageClient
         initialTasks={tasks}
-        initialPlan={plan}
         initialWeekProgress={weekProgress}
-        initialSuggestions={suggestions}
+        userStats={{
+          name: user.name,
+          dailyStreak: user.dailyStreak,
+          examBoard: user.examBoard ?? "AQA",
+          yearGroup: user.yearGroup,
+        }}
       />
     </Suspense>
   );

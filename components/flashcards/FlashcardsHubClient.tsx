@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { BookOpen, Layers } from "lucide-react";
+import { StudyPageFrame } from "@/components/layout/StudyPageFrame";
 import { SubjectIcon } from "@/components/common/SubjectIcon";
 import type { DeckSummary, LeitnerBoxStat } from "@/services/flashcardService";
 import type { ExamBoard, SubjectCode, YearGroup } from "@/types";
@@ -55,7 +56,7 @@ export function FlashcardsHubClient({
     topicBySubject[subject] ?? "mixed";
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <StudyPageFrame>
       <header className="space-y-1">
         <div className="flex items-center gap-2">
           <Layers className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
@@ -176,6 +177,6 @@ export function FlashcardsHubClient({
           onSessionEnd={handleSessionEnd}
         />
       )}
-    </div>
+    </StudyPageFrame>
   );
 }

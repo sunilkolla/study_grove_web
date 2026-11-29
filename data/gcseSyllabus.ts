@@ -249,6 +249,60 @@ const chemistryMainTopics = buildCompactSubject("CHEMISTRY", "CHEMISTRY", [
       ["2.2", "Acids & Alkalis", "pH, neutralisation, and titrations.", 67],
     ],
   },
+  {
+    index: 3,
+    title: "Particles & Matter",
+    items: [
+      [
+        "1.5",
+        "Naming Compounds",
+        "Binary -ide and ternary -ate names; diatomic elements.",
+        52,
+      ],
+      [
+        "1.6",
+        "Atoms & Elements",
+        "Dalton's model; element symbols and capitalisation.",
+        68,
+      ],
+      [
+        "1.7",
+        "Periodic Table",
+        "Periods, groups, metals/non-metals; Group 1, 7 and 0 reactivity.",
+        58,
+      ],
+      [
+        "1.10",
+        "Compounds",
+        "Molecules vs compounds; chemical reactions; new properties.",
+        64,
+      ],
+      [
+        "1.12",
+        "Mixtures",
+        "Mixtures vs compounds; dissolving; solubility and mass.",
+        55,
+      ],
+      [
+        "1.13",
+        "Paper Chromatography",
+        "Separating soluble dyes; pencil baseline; chromatogram.",
+        48,
+      ],
+      [
+        "1.14",
+        "Filtration & Crystallisation",
+        "Rock salt separation; filtration vs dissolved salt.",
+        51,
+      ],
+      [
+        "1.15",
+        "Distillation",
+        "Simple and fractional distillation of liquid mixtures.",
+        46,
+      ],
+    ],
+  },
 ]);
 
 const mathsMainTopics = buildCompactSubject("MATHS", "MATHS", [

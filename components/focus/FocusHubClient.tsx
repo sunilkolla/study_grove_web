@@ -17,6 +17,7 @@ import {
   countTreesByGroveBucket,
   recentTreesForGroveBucket,
 } from "@/services/groveService";
+import { StudyPageFrame } from "@/components/layout/StudyPageFrame";
 import type { ForestTree, GroveBucket, SubjectCode } from "@/types";
 
 type FocusHubClientProps = {
@@ -117,7 +118,7 @@ export function FocusHubClient({
       : null;
 
   return (
-    <section className="mx-auto w-full max-w-4xl space-y-6">
+    <StudyPageFrame as="section">
       <header className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#0f172a] px-5 py-6 text-white shadow-md sm:px-8 sm:py-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1 space-y-3">
@@ -231,6 +232,6 @@ export function FocusHubClient({
           onFocus={requestFocusPresetCustom}
         />
       </div>
-    </section>
+    </StudyPageFrame>
   );
 }

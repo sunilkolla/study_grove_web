@@ -10,7 +10,7 @@ data/questions/
   year9/
     helpers.ts            # baseYear9Question, topicCode
     index.ts              # year9Questions aggregate
-    biology.ts | chemistry.ts | physics.ts | maths.ts
+    biology.ts | chemistry.ts | chemistryMatter.ts | physics.ts | maths.ts
     maths/
       geometrical.ts | simultaneous.ts | statistics.ts | proportional.ts
       statisticsGoldCfBox.ts   # Hand-reviewed gold (subtopics 3.3–3.4)
@@ -47,3 +47,5 @@ They are included only when `INCLUDE_GENERATED_QUESTIONS` is true in
 ## Sciences (Year 9)
 
 Physics, chemistry, and biology banks use the same metadata fields (`subskillId`, `status`, `distractorRationale`). Diagram-heavy science items should gain `diagramKey` or `diagramParams` when passages/diagrams are added.
+
+**Chemistry Particles & Matter** (`chemistryMatter.ts`) is adapted from `_reference/chemistry_year9_atom.txt` and aligns with syllabus codes `1.5`–`1.15` under main topic **Particles & Matter**.

@@ -1,7 +1,8 @@
 import type { PracticeQuestion } from "@/types";
+import { year9ChemistryMatterQuestions } from "./chemistryMatter";
 import { baseYear9Question, topicCode } from "./helpers";
 
-export const year9ChemistryQuestions: PracticeQuestion[] = [
+const year9ChemistryCoreQuestions: PracticeQuestion[] = [
   baseYear9Question({
     id: "q-y9-che-01",
     subject: "CHEMISTRY",
@@ -136,4 +137,9 @@ export const year9ChemistryQuestions: PracticeQuestion[] = [
       "Error: not standard neutral",
     ],
   }),
+];
+
+export const year9ChemistryQuestions: PracticeQuestion[] = [
+  ...year9ChemistryCoreQuestions,
+  ...year9ChemistryMatterQuestions,
 ];

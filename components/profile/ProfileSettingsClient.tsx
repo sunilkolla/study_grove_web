@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, GraduationCap, Save } from "lucide-react";
+import { StudyPageFrame } from "@/components/layout/StudyPageFrame";
 import { yearGroupProfiles } from "@/data/yearGroupProfiles";
 import { examBoardLabel, PRIMARY_EXAM_BOARDS } from "@/lib/examBoards";
 import { notifyShellDataChanged } from "@/lib/shellEvents";
@@ -43,7 +44,8 @@ export function ProfileSettingsClient({
     yearGroup !== initialStats.yearGroup || examBoard !== initialBoard;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <StudyPageFrame>
+      <div className="mx-auto w-full max-w-2xl space-y-6">
       <header className="space-y-1">
         <div className="flex items-center gap-2">
           <GraduationCap className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
@@ -138,6 +140,7 @@ export function ProfileSettingsClient({
           Back to Practice Hub
         </Link>
       </div>
-    </div>
+      </div>
+    </StudyPageFrame>
   );
 }

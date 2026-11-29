@@ -29,6 +29,7 @@ import {
   toggleTaskCompletion,
 } from "@/services/taskService";
 import type { AcademicTermId, AcademicYearPlan, RevisionTaskKind, SubjectCode, TaskItem } from "@/types";
+import { StudyPageFrame } from "@/components/layout/StudyPageFrame";
 import { ScheduleDayView } from "./ScheduleDayView";
 import { ScheduleWeekView } from "./ScheduleWeekView";
 import { ScheduleYearView } from "./ScheduleYearView";
@@ -170,7 +171,7 @@ export function ScheduleHubClient({
   };
 
   return (
-    <section className="mx-auto w-full max-w-5xl space-y-6">
+    <StudyPageFrame as="section">
       <header className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f5132] via-[#0f5132]/95 to-[#1e293b] px-5 py-6 text-white shadow-md sm:px-8">
         <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-emerald-200/80">
           <Calendar className="h-3.5 w-3.5" aria-hidden />
@@ -278,6 +279,6 @@ export function ScheduleHubClient({
           onMilestoneReminders={handleMilestoneReminders}
         />
       )}
-    </section>
+    </StudyPageFrame>
   );
 }
