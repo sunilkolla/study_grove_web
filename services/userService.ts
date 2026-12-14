@@ -3,6 +3,7 @@ import {
   readUserProfileFromClientStorage,
 } from "@/lib/userProfilePersist";
 import type { ExamBoard, ShellUserStats, UserStats, YearGroup } from "@/types";
+import { yearGroupProfiles } from "@/data/yearGroupProfiles";
 import {
   applyProfileUpdate,
   loadUserStatsBase,
@@ -51,6 +52,8 @@ export async function updateUserYearGroup(yearGroup: YearGroup): Promise<UserSta
 }
 
 export type UserProfileUpdate = {
+  name: string;
+  school: string;
   yearGroup: YearGroup;
   examBoard: ExamBoard;
 };
@@ -58,7 +61,21 @@ export type UserProfileUpdate = {
 export async function updateUserProfile(
   update: UserProfileUpdate,
 ): Promise<UserStats> {
-  const next = await applyProfileUpdate(update.yearGroup, update.examBoard);
+  const current = await loadUserStatsBase();
+  const profile = yearGroupProfiles[update.yearGroup];
+  const name = update.name.trim();
+  const merged: UserStats = {
+    ...current,
+    name: name.length > 0 ? name : current.name,
+    school: update.school.trim(),
+    yearGroup: update.yearGroup,
+    examBoard: update.examBoard,
+    targetDailyFocusMins:
+      profile?.targetFocusMins ?? current.targetDailyFocusMins,
+    targetDailyQuestions:
+      profile?.targetQuestions ?? current.targetDailyQuestions,
+  };
+  const next = await persistUserStats(merged);
   if (typeof window !== "undefined") {
     persistUserProfileOnClient({
       yearGroup: update.yearGroup,

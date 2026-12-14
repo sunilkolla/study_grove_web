@@ -46,7 +46,7 @@ export function LoginForm() {
         return;
       }
       if (data.user) {
-        await ensureUserDataSeeded(supabase, data.user.id);
+        await ensureUserDataSeeded(supabase, data.user.id, data.user);
       }
       redirectAfterAuth();
     } finally {

@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 
-export function LandingHero() {
+type LandingHeroProps = {
+  isSignedIn?: boolean;
+};
+
+export function LandingHero({ isSignedIn = false }: LandingHeroProps) {
   return (
     <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-emerald-50/80 to-[#f8fafc] px-4 py-16 dark:border-[#2e4a73] dark:from-emerald-950/30 dark:to-[#141c2b] sm:px-6 sm:py-24">
       <div className="mx-auto max-w-6xl">
@@ -19,10 +23,10 @@ export function LandingHero() {
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
-              href="/auth/signup"
+              href={isSignedIn ? "/dashboard" : "/auth/signup"}
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E293B] px-6 py-3 text-sm font-bold text-white shadow-md hover:bg-slate-800 sm:w-auto dark:bg-emerald-600 dark:hover:bg-emerald-500"
             >
-              Get started free
+              {isSignedIn ? "Open Practice Hub" : "Get started free"}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link

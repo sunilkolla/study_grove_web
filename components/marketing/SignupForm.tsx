@@ -56,7 +56,7 @@ export function SignupForm() {
         return;
       }
       if (data.user) {
-        await ensureUserDataSeeded(supabase, data.user.id);
+        await ensureUserDataSeeded(supabase, data.user.id, data.user);
       }
       if (data.session) {
         router.push("/dashboard");

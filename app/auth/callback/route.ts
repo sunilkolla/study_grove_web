@@ -22,7 +22,7 @@ export async function GET(request: Request) {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        await ensureUserDataSeeded(supabase, user.id);
+        await ensureUserDataSeeded(supabase, user.id, user);
       }
       return NextResponse.redirect(`${origin}${safeNext}`);
     }

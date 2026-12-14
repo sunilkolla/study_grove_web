@@ -128,3 +128,11 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- API roles (required when creating tables via SQL; Table Editor adds these automatically)
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on table public.profiles to authenticated;
+grant select, insert, update, delete on table public.tasks to authenticated;
+grant select, insert, update, delete on table public.flashcard_reviews to authenticated;
+grant select, insert, update, delete on table public.forest_trees to authenticated;
+grant select, insert, update, delete on table public.academic_year_plans to authenticated;

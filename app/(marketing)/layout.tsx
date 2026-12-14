@@ -1,9 +1,11 @@
 import { MarketingShell } from "@/components/marketing/MarketingShell";
+import { getMarketingAuthState } from "@/lib/auth/marketingAuth.server";
 
-export default function MarketingLayout({
+export default async function MarketingLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <MarketingShell>{children}</MarketingShell>;
+  const auth = await getMarketingAuthState();
+  return <MarketingShell auth={auth}>{children}</MarketingShell>;
 }

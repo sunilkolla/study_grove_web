@@ -17,7 +17,10 @@ export async function loadUserStatsBase(): Promise<UserStats> {
   if (!ctx) {
     return getSessionUserStats();
   }
-  await ensureUserDataSeeded(ctx.supabase, ctx.userId);
+  const {
+    data: { user },
+  } = await ctx.supabase.auth.getUser();
+  await ensureUserDataSeeded(ctx.supabase, ctx.userId, user);
   const { data, error } = await ctx.supabase
     .from("profiles")
     .select("*")

@@ -3,11 +3,72 @@
 import Link from "next/link";
 import { Menu, TreePine, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import type { MarketingAuthState } from "@/lib/auth/marketingAuth";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 
 type MarketingShellProps = {
   children: ReactNode;
+  auth: MarketingAuthState;
 };
+
+function MarketingAuthLinks({
+  auth,
+  variant,
+  onNavigate,
+}: {
+  auth: MarketingAuthState;
+  variant: "header" | "footer" | "mobile";
+  onNavigate?: () => void;
+}) {
+  if (auth.isSignedIn) {
+    const dashClass =
+      variant === "header"
+        ? "rounded-lg bg-[#1E293B] px-2 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-slate-800 sm:px-3 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+        : variant === "mobile"
+          ? "mt-2 rounded-lg bg-emerald-600 px-3 py-2.5 text-center text-sm font-bold text-white hover:bg-emerald-500"
+          : "hover:text-emerald-600";
+    return (
+      <>
+        {variant === "header" && auth.displayName && (
+          <span className="hidden max-w-[8rem] truncate text-xs font-semibold text-slate-600 lg:inline dark:text-[#a0b9d9]">
+            Hi, {auth.displayName}
+          </span>
+        )}
+        <Link
+          href="/dashboard"
+          onClick={onNavigate}
+          className={dashClass}
+        >
+          Dashboard
+        </Link>
+      </>
+    );
+  }
+
+  const loginClass =
+    variant === "header"
+      ? "rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 sm:px-3 dark:text-[#cdd9ea] dark:hover:bg-[#1a2437]"
+      : variant === "mobile"
+        ? "rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:text-[#cdd9ea] dark:hover:bg-[#273853]"
+        : "hover:text-emerald-600";
+  const signupClass =
+    variant === "header"
+      ? "rounded-lg bg-[#1E293B] px-2 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-slate-800 sm:px-3 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+      : variant === "mobile"
+        ? "rounded-lg bg-[#1E293B] px-3 py-2.5 text-center text-sm font-bold text-white dark:bg-emerald-600"
+        : "hover:text-emerald-600";
+
+  return (
+    <>
+      <Link href="/auth/login" onClick={onNavigate} className={loginClass}>
+        Log in
+      </Link>
+      <Link href="/auth/signup" onClick={onNavigate} className={signupClass}>
+        Sign up
+      </Link>
+    </>
+  );
+}
 
 const MOBILE_LINKS = [
   { href: "/#features", label: "Features" },
@@ -15,7 +76,7 @@ const MOBILE_LINKS = [
   { href: "/pricing", label: "Pricing", isNextLink: true },
 ] as const;
 
-export function MarketingShell({ children }: MarketingShellProps) {
+export function MarketingShell({ children, auth }: MarketingShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   useBodyScrollLock(menuOpen);
 
@@ -63,7 +124,7 @@ export function MarketingShell({ children }: MarketingShellProps) {
               Pricing
             </Link>
           </nav>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
@@ -72,18 +133,7 @@ export function MarketingShell({ children }: MarketingShellProps) {
             >
               <Menu className="h-5 w-5" aria-hidden />
             </button>
-            <Link
-              href="/auth/login"
-              className="rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 sm:px-3 dark:text-[#cdd9ea] dark:hover:bg-[#1a2437]"
-            >
-              Log in
-            </Link>
-            <Link
-              href="/auth/signup"
-              className="rounded-lg bg-[#1E293B] px-2 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-slate-800 sm:px-3 dark:bg-emerald-600 dark:hover:bg-emerald-500"
-            >
-              Sign up
-            </Link>
+            <MarketingAuthLinks auth={auth} variant="header" />
           </div>
         </div>
       </header>
@@ -97,7 +147,7 @@ export function MarketingShell({ children }: MarketingShellProps) {
             onClick={() => setMenuOpen(false)}
           />
           <nav
-            className="safe-area-top safe-area-bottom absolute right-0 top-0 flex h-full w-[min(100%,280px)] flex-col gap-1 border-l border-slate-200 bg-white p-4 shadow-xl dark:border-[#2e4a73] dark:bg-[#1a2437]"
+            className="safe-area-top safe-area-bottom absolute right-0 top-0 flex h-full w-[min(100%,280px)] flex-col gap-1 overflow-y-auto border-l border-slate-200 bg-white p-4 shadow-xl dark:border-[#2e4a73] dark:bg-[#1a2437]"
             aria-label="Site navigation"
           >
             <div className="mb-2 flex items-center justify-between">
@@ -134,6 +184,13 @@ export function MarketingShell({ children }: MarketingShellProps) {
                 </a>
               ),
             )}
+            <div className="mt-auto flex flex-col gap-2 border-t border-slate-200 pt-4 dark:border-[#2e4a73]">
+              <MarketingAuthLinks
+                auth={auth}
+                variant="mobile"
+                onNavigate={() => setMenuOpen(false)}
+              />
+            </div>
           </nav>
         </div>
       )}
@@ -150,16 +207,11 @@ export function MarketingShell({ children }: MarketingShellProps) {
               Prepare · Plan · Practice · Focus for UK GCSE Years 8–11.
             </p>
           </div>
-          <div className="flex flex-wrap gap-4 text-xs font-semibold text-slate-600 dark:text-[#a0b9d9]">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600 dark:text-[#a0b9d9]">
             <Link href="/pricing" className="hover:text-emerald-600">
               Pricing
             </Link>
-            <Link href="/auth/login" className="hover:text-emerald-600">
-              Log in
-            </Link>
-            <Link href="/auth/signup" className="hover:text-emerald-600">
-              Sign up
-            </Link>
+            <MarketingAuthLinks auth={auth} variant="footer" />
           </div>
         </div>
       </footer>

@@ -24,6 +24,7 @@ Uses the dev cookie gate instead of Supabase Auth.
 2. Enable **Email** and **Google** auth providers.
 3. Add redirect URL: `http://localhost:3000/auth/callback` (and production URL).
 4. Run SQL in `migrations/001_initial_schema.sql` via the SQL editor or Supabase CLI.
+5. If you already ran `001` before grants were added, also run `migrations/002_api_grants_and_profile_backfill.sql`.
 
 ## Auth flow
 
@@ -34,3 +35,15 @@ Uses the dev cookie gate instead of Supabase Auth.
 ## Data layer
 
 When Supabase is configured, services persist via Postgres + RLS. Without it, `mockSessionStore` backs local demos.
+
+## Troubleshooting
+
+### Logged in but no `profiles` row
+
+Common causes:
+
+1. **Missing table grants** — Tables created only via SQL need `GRANT` for the `authenticated` role. Run `002_api_grants_and_profile_backfill.sql` (it also backfills profiles from `auth.users`).
+2. **User existed before migration** — The `on_auth_user_created` trigger does not run for old accounts; `002` backfill fixes that.
+3. **Confirm in dashboard** — **Authentication → Users** (copy UUID) → **Table Editor → profiles** (filter by `id`).
+
+After running `002`, log out and log in again so `ensureUserDataSeeded` can set `data_seeded` and insert tasks/trees/reviews.

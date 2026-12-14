@@ -20,6 +20,8 @@ export function ProfileSettingsClient({
   initialStats,
 }: ProfileSettingsClientProps) {
   const router = useRouter();
+  const [name, setName] = useState(initialStats.name);
+  const [school, setSchool] = useState(initialStats.school);
   const [yearGroup, setYearGroup] = useState<YearGroup>(initialStats.yearGroup);
   const [examBoard, setExamBoard] = useState<ExamBoard>(
     initialStats.examBoard ?? "AQA",
@@ -32,7 +34,7 @@ export function ProfileSettingsClient({
 
   const handleSave = async () => {
     setSaving(true);
-    await updateUserProfile({ yearGroup, examBoard });
+    await updateUserProfile({ name, school, yearGroup, examBoard });
     notifyShellDataChanged();
     router.refresh();
     setSaved(true);
@@ -41,7 +43,10 @@ export function ProfileSettingsClient({
   };
 
   const dirty =
-    yearGroup !== initialStats.yearGroup || examBoard !== initialBoard;
+    name.trim() !== initialStats.name.trim() ||
+    school.trim() !== initialStats.school.trim() ||
+    yearGroup !== initialStats.yearGroup ||
+    examBoard !== initialBoard;
 
   return (
     <StudyPageFrame>
@@ -54,19 +59,51 @@ export function ProfileSettingsClient({
           </h1>
         </div>
         <p className="text-xs text-slate-600 dark:text-[#a0b9d9]">
-          Set your year and exam board. Practice questions and targets update to
-          match.
+          Update your details, year, and exam board. Practice questions and
+          targets update to match.
         </p>
       </header>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-[#2e4a73] dark:bg-[#1a2437]">
-        <p className="text-sm font-bold text-slate-800 dark:text-[#f4f7fb]">
-          {initialStats.name}
-        </p>
-        <p className="text-xs text-slate-500 dark:text-[#a0b9d9]">
-          {initialStats.school}
-        </p>
-      </div>
+      <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-[#2e4a73] dark:bg-[#1a2437]">
+        <h2 className="text-sm font-bold text-slate-900 dark:text-[#f4f7fb]">
+          About you
+        </h2>
+        <div>
+          <label
+            htmlFor="profile-name"
+            className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-[#a0b9d9]"
+          >
+            Display name
+          </label>
+          <input
+            id="profile-name"
+            type="text"
+            required
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 dark:border-[#2e4a73] dark:bg-[#141d2e] dark:text-[#f4f7fb]"
+            placeholder="Your name"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="profile-school"
+            className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-[#a0b9d9]"
+          >
+            School
+          </label>
+          <input
+            id="profile-school"
+            type="text"
+            autoComplete="organization"
+            value={school}
+            onChange={(e) => setSchool(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 dark:border-[#2e4a73] dark:bg-[#141d2e] dark:text-[#f4f7fb]"
+            placeholder="e.g. St. Dunstan Academy"
+          />
+        </div>
+      </section>
 
       <section className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-[#2e4a73] dark:bg-[#1a2437]">
         <h2 className="text-sm font-bold text-slate-900 dark:text-[#f4f7fb]">
@@ -121,7 +158,7 @@ export function ProfileSettingsClient({
         <button
           type="button"
           onClick={() => void handleSave()}
-          disabled={!dirty || saving}
+          disabled={!dirty || saving || name.trim().length === 0}
           className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Save className="h-4 w-4" />
