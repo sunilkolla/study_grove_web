@@ -15,13 +15,11 @@ export function topicCodeMatchesSubtopic(
   const dotted = subtopic.code;
   const dashed = subtopic.code.replaceAll(".", "-");
   const upper = questionTopicCode.toUpperCase();
-  return (
-    upper.includes(dotted) ||
-    upper.includes(dashed) ||
-    upper.includes(subtopic.id) ||
-    upper.endsWith(dotted) ||
-    upper.endsWith(dashed)
-  );
+  const tail = upper.split("-").pop() ?? upper;
+  if (tail === dotted || tail === dashed) return true;
+  if (upper.endsWith(`-${dotted}`) || upper.endsWith(`-${dashed}`)) return true;
+  if (upper === subtopic.id.toUpperCase()) return true;
+  return false;
 }
 
 /** Resolve questions for the active practice scope (topic codes + subject). */

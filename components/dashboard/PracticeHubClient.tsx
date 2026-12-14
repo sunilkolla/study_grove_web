@@ -96,13 +96,29 @@ export function PracticeHubClient({
     [topic],
   );
 
+  const handlePinMainTopic = useCallback(
+    (mainTopicId: string) => {
+      topic.pinMainTopicAsCurrent(mainTopicId);
+      topic.setShowSyllabus(false);
+    },
+    [topic],
+  );
+
   const handlePracticeWhole = useCallback(() => {
     topic.practiceWholeMainTopic();
+    topic.setShowSyllabus(false);
     scrollToQuiz();
   }, [scrollToQuiz, topic]);
 
+  const syllabusPin = topic.getPinForSubject(topic.syllabusSubject);
   const bannerSubtopic =
-    topic.focusSubtopic ?? getSubtopicById(topic.focusSubtopicId);
+    syllabusPin.kind === "subtopic"
+      ? getSubtopicById(syllabusPin.subtopicId)
+      : topic.focusSubtopic ?? getSubtopicById(topic.focusSubtopicId);
+  const topicMasteryPercent =
+    syllabusPin.kind === "mainTopic"
+      ? topic.activeMainTopic.masteryPercent
+      : bannerSubtopic?.masteryPercent;
 
   if (!topic.hydrated) {
     return (
@@ -120,8 +136,8 @@ export function PracticeHubClient({
         questions={questions}
         yearGroup={yearGroup}
         practiceScope={topic.practiceScope}
-        topicMasteryPercent={bannerSubtopic?.masteryPercent}
-        pinnedBySubject={topic.currentBySubject}
+        topicMasteryPercent={topicMasteryPercent}
+        pinsBySubject={topic.pinsBySubject}
         onPinTopic={handlePinForSubject}
         onSyllabusSubjectSync={topic.setSyllabusSubject}
         syllabusPanel={
@@ -133,9 +149,10 @@ export function PracticeHubClient({
               selectedMainTopicId={topic.selectedMainTopicId}
               onMainTopicSelect={topic.setSelectedMainTopicId}
               activeMainTopic={topic.activeMainTopic}
-              pinnedSubtopicId={topic.currentBySubject[topic.syllabusSubject]}
+              pinnedPin={syllabusPin}
               onPracticeSubtopic={handlePracticeSubtopic}
               onPinSubtopic={handlePinSubtopic}
+              onPinMainTopic={handlePinMainTopic}
               onPracticeWholeTopic={handlePracticeWhole}
               subjectPinFlow
               onClose={() => topic.setShowSyllabus(false)}

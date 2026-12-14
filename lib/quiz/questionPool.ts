@@ -6,10 +6,7 @@ import {
 import type { SubjectFilter } from "@/lib/quiz/subjectFilters";
 import type { PracticeQuestion, SubjectCode } from "@/types";
 
-/**
- * ALL → full practice pool (all subjects). A subject chip → that subject only.
- */
-function scopeMatchesSubjectFilter(
+export function scopeMatchesSubjectFilter(
   scope: TopicPracticeScope,
   subjectFilter: SubjectFilter,
   subtopicsById: Map<string, SyllabusSubtopic>,
@@ -60,4 +57,19 @@ export function subjectQuestionCount(
 ): number {
   if (filter === "ALL") return questions.length;
   return questions.filter((q) => q.subject === filter).length;
+}
+
+export function subjectTabQuestionCount(
+  questions: PracticeQuestion[],
+  scope: TopicPracticeScope,
+  filter: SubjectFilter,
+  subtopicsById: Map<string, SyllabusSubtopic>,
+): number {
+  if (filter === "ALL") return questions.length;
+  return questionsForSubjectFilter(
+    questions,
+    scope,
+    filter,
+    subtopicsById,
+  ).length;
 }

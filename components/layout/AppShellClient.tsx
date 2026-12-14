@@ -245,16 +245,6 @@ export function AppShellClient({ children }: AppShellClientProps) {
         ? "Custom"
         : null;
 
-  const handleQuickPractice = useCallback(() => {
-    if (pathname === "/dashboard") {
-      document
-        .getElementById("practice-quiz")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-    router.push("/dashboard#practice-quiz");
-  }, [pathname, router]);
-
   if (!headerStats || !dockStats) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] dark:bg-[#141c2b]">
@@ -297,11 +287,9 @@ export function AppShellClient({ children }: AppShellClientProps) {
           </main>
           <ContextDock
             className="sticky top-0 hidden h-[calc(100vh-4rem)] w-[320px] xl:flex"
-            stats={dockStats}
             tasks={tasks}
             onToggleTask={(id) => void handleToggleTask(id)}
             onAddTask={(input) => void handleAddTask(input)}
-            onQuickPractice={handleQuickPractice}
           />
         </div>
       </div>
@@ -309,15 +297,10 @@ export function AppShellClient({ children }: AppShellClientProps) {
       <ContextDockSheet open={dockOpen} onClose={() => setDockOpen(false)}>
         <ContextDock
           className="h-full w-full border-l-0"
-          stats={dockStats}
           tasks={tasks}
           onToggleTask={(id) => void handleToggleTask(id)}
           onAddTask={(input) => {
             void handleAddTask(input);
-          }}
-          onQuickPractice={() => {
-            handleQuickPractice();
-            setDockOpen(false);
           }}
         />
       </ContextDockSheet>

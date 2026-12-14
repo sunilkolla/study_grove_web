@@ -10,6 +10,12 @@ import {
   SYLLABUS_SUBJECTS,
   type SyllabusSubjectCode,
 } from "@/data/gcseSyllabus";
+import {
+  findMainTopic,
+  pinForSubject,
+  practiceScopeFromPin,
+  type PinsBySubject,
+} from "@/lib/topic/subjectPin";
 import { CurrentlyStudyingBanner } from "@/components/topic/CurrentlyStudyingBanner";
 import {
   QUIZ_SUBJECT_FILTERS,
@@ -20,6 +26,7 @@ import {
 import {
   questionsForSubjectFilter,
   subjectQuestionCount,
+  subjectTabQuestionCount,
 } from "@/lib/quiz/questionPool";
 import { QuizCard } from "./QuizCard";
 
@@ -29,7 +36,7 @@ type PracticeQuizSectionProps = {
   practiceScope: TopicPracticeScope;
   topicMasteryPercent?: number;
   onQuestionAnswered: (isCorrect: boolean, xp: number) => void;
-  pinnedBySubject?: Record<SyllabusSubjectCode, string>;
+  pinsBySubject?: PinsBySubject;
   onPinTopic?: (syllabusSubject: SyllabusSubjectCode) => void;
   /** Keep syllabus pin panel aligned with the active subject tab */
   onSyllabusSubjectSync?: (syllabusSubject: SyllabusSubjectCode) => void;
@@ -42,7 +49,7 @@ export function PracticeQuizSection({
   practiceScope,
   topicMasteryPercent,
   onQuestionAnswered,
-  pinnedBySubject,
+  pinsBySubject,
   onPinTopic,
   onSyllabusSubjectSync,
   syllabusPanel,
@@ -57,15 +64,35 @@ export function PracticeQuizSection({
     [],
   );
 
+  const scopeForSubjectTab = useCallback(
+    (filter: SubjectFilter) => {
+      const syllabus = subjectFilterToSyllabusCode(filter);
+      if (syllabus) {
+        const fromPin = practiceScopeFromPin(
+          pinForSubject(pinsBySubject, syllabus),
+          syllabus,
+        );
+        if (fromPin) return fromPin;
+      }
+      return practiceScope;
+    },
+    [pinsBySubject, practiceScope],
+  );
+
+  const effectiveScope = useMemo(
+    () => scopeForSubjectTab(subjectFilter),
+    [scopeForSubjectTab, subjectFilter],
+  );
+
   const filteredQuestions = useMemo(
     () =>
       questionsForSubjectFilter(
         questions,
-        practiceScope,
+        effectiveScope,
         subjectFilter,
         SUBTOPICS_BY_ID,
       ),
-    [questions, practiceScope, subjectFilter],
+    [questions, effectiveScope, subjectFilter],
   );
 
   const visibleSubjectFilters = useMemo(() => {
@@ -208,20 +235,32 @@ export function PracticeQuizSection({
   const syllabusMeta = activeSyllabusSubject
     ? SYLLABUS_SUBJECTS.find((s) => s.code === activeSyllabusSubject)
     : null;
+  const activePin = activeSyllabusSubject
+    ? pinForSubject(pinsBySubject, activeSyllabusSubject)
+    : undefined;
   const pinnedSubtopic =
-    activeSyllabusSubject && pinnedBySubject
-      ? getSubtopicById(pinnedBySubject[activeSyllabusSubject])
+    activePin?.kind === "subtopic"
+      ? getSubtopicById(activePin.subtopicId)
+      : undefined;
+  const pinnedMainTitle =
+    activePin?.kind === "mainTopic" && activeSyllabusSubject
+      ? findMainTopic(activeSyllabusSubject, activePin.mainTopicId)?.title
       : undefined;
 
   const showPinnedBar = Boolean(activeSyllabusSubject && onPinTopic);
+
+  const mainTopicScopeTitle =
+    practiceScope.mode === "mainTopic" && activeSyllabusSubject
+      ? findMainTopic(activeSyllabusSubject, practiceScope.mainTopicId)?.title
+      : undefined;
 
   const scopeHint =
     subjectFilter !== "ALL" &&
     !showPinnedBar &&
     (practiceScope.mode === "subtopic"
       ? `Practising ${practiceScope.subtopic.code} ${practiceScope.subtopic.name}`
-      : practiceScope.mode === "mainTopic"
-        ? "Practising whole main topic"
+      : practiceScope.mode === "mainTopic" && mainTopicScopeTitle
+        ? `Practising ${mainTopicScopeTitle} (all subtopics)`
         : null);
 
   return (
@@ -239,10 +278,12 @@ export function PracticeQuizSection({
       <div className="flex flex-col items-stretch gap-2 pb-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-y-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 overflow-x-auto text-xs">
         {visibleSubjectFilters.map((sub) => {
-          const count =
-            sub === "ALL"
-              ? questions.length
-              : subjectQuestionCount(questions, sub);
+          const count = subjectTabQuestionCount(
+            questions,
+            scopeForSubjectTab(sub),
+            sub,
+            SUBTOPICS_BY_ID,
+          );
           const disabled = sub !== "ALL" && count === 0;
           return (
             <button
@@ -272,8 +313,10 @@ export function PracticeQuizSection({
         {showPinnedBar && activeSyllabusSubject && onPinTopic && (
           <CurrentlyStudyingBanner
             subjectLabel={syllabusMeta?.label ?? subjectFilterLabel(subjectFilter)}
+            pin={activePin}
             subtopicCode={pinnedSubtopic?.code}
             subtopicName={pinnedSubtopic?.name}
+            mainTopicTitle={pinnedMainTitle}
             onPinTopic={() => onPinTopic(activeSyllabusSubject)}
           />
         )}
@@ -302,7 +345,7 @@ export function PracticeQuizSection({
       ) : (
         <p className="rounded-xl border border-dashed border-slate-300 bg-white/80 p-8 text-center text-sm text-slate-500 dark:border-[#2e4a73] dark:bg-[#1a2437]/80 dark:text-[#a0b9d9]">
           {subjectFilter === "ALL"
-            ? "No questions for this topic yet. Pin another subtopic or browse by subject."
+            ? "No questions for this topic yet. Pin another topic or subtopic, or browse by subject."
             : `No ${subjectFilterLabel(subjectFilter)} questions for your year and exam board. Try another subject or open the question bank.`}
         </p>
       )}

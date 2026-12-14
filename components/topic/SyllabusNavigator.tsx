@@ -13,6 +13,7 @@ import {
   type SyllabusSubtopic,
   type SyllabusSubjectCode,
 } from "@/data/gcseSyllabus";
+import type { SubjectPin } from "@/lib/topic/subjectPin";
 import type { MasteryStatus } from "@/types";
 
 type SyllabusNavigatorProps = {
@@ -22,9 +23,10 @@ type SyllabusNavigatorProps = {
   selectedMainTopicId: string;
   onMainTopicSelect: (id: string) => void;
   activeMainTopic: SyllabusMainTopic;
-  pinnedSubtopicId: string;
+  pinnedPin?: SubjectPin;
   onPracticeSubtopic: (id: string) => void;
   onPinSubtopic: (id: string) => void;
+  onPinMainTopic: (mainTopicId: string) => void;
   onPracticeWholeTopic: () => void;
   /** Practice Hub: subject already chosen — hide subject picker, pin-weekly layout */
   subjectPinFlow?: boolean;
@@ -166,6 +168,88 @@ function SubtopicRow({
   );
 }
 
+function subtopicIsPinned(
+  pin: SubjectPin | undefined,
+  subtopicId: string,
+): boolean {
+  return pin?.kind === "subtopic" && pin.subtopicId === subtopicId;
+}
+
+function MainTopicRow({
+  topic,
+  status,
+  selected,
+  isPinnedMain,
+  compact,
+  onSelect,
+  onPin,
+}: {
+  topic: SyllabusMainTopic;
+  status: MasteryStatus;
+  selected: boolean;
+  isPinnedMain: boolean;
+  compact?: boolean;
+  onSelect: () => void;
+  onPin: () => void;
+}) {
+  if (!compact) {
+    return (
+      <button
+        type="button"
+        onClick={onSelect}
+        className={`w-full rounded-2xl border bg-white p-4 text-left transition ${
+          selected
+            ? "border-[#10B981] bg-white shadow-sm ring-1 ring-[#10B981]/30 dark:bg-[#273853]"
+            : "border-slate-200 bg-white hover:border-slate-300 dark:border-[#2e4a73] dark:bg-[#273853]/60"
+        } ${isPinnedMain ? "ring-2 ring-emerald-500/25" : ""}`}
+      >
+        <ProcessRow
+          topic={topic}
+          status={status}
+          compact={false}
+          isPinnedMain={isPinnedMain}
+        />
+      </button>
+    );
+  }
+
+  return (
+    <div
+      className={`flex items-stretch gap-1.5 rounded-xl border bg-white shadow-sm ${
+        selected
+          ? "border-[#10B981] ring-1 ring-emerald-500/30 dark:border-emerald-500 dark:bg-[#273853]"
+          : "border-slate-200 dark:border-[#2e4a73] dark:bg-[#273853]"
+      } ${isPinnedMain ? "ring-2 ring-emerald-500/20" : ""}`}
+    >
+      <button
+        type="button"
+        onClick={onSelect}
+        className="min-w-0 flex-1 rounded-l-xl p-2.5 text-left transition hover:bg-slate-50/80 dark:hover:bg-[#1a2437]/40"
+      >
+        <ProcessRow
+          topic={topic}
+          status={status}
+          compact
+          isPinnedMain={isPinnedMain}
+        />
+      </button>
+      <button
+        type="button"
+        onClick={onPin}
+        disabled={isPinnedMain}
+        className={`m-1.5 inline-flex shrink-0 items-center justify-center gap-1 self-center rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition ${
+          isPinnedMain
+            ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#2e4a73] dark:bg-[#1a2437] dark:text-[#cdd9ea]"
+        }`}
+      >
+        {!isPinnedMain && <Pin className="h-3 w-3" aria-hidden />}
+        {isPinnedMain ? "Pinned ✓" : "Set current"}
+      </button>
+    </div>
+  );
+}
+
 export function SyllabusNavigator({
   syllabusSubject,
   onSubjectChange,
@@ -173,9 +257,10 @@ export function SyllabusNavigator({
   selectedMainTopicId,
   onMainTopicSelect,
   activeMainTopic,
-  pinnedSubtopicId,
+  pinnedPin,
   onPracticeSubtopic,
   onPinSubtopic,
+  onPinMainTopic,
   onPracticeWholeTopic,
   subjectPinFlow = false,
   onClose,
@@ -206,7 +291,7 @@ export function SyllabusNavigator({
           </h3>
           <p className="mt-1 text-xs text-slate-500 dark:text-[#a0b9d9]">
             {subjectPinFlow && subjectMeta
-              ? `Pick a topic from your ${subjectMeta.examBoardLabel} syllabus to focus this week's practice.`
+              ? `Pin a main topic or a subtopic from your ${subjectMeta.examBoardLabel} syllabus for this week's practice.`
               : "Step 1 — Select GCSE subject → Step 2 — Main topic → Step 3 — Subtopic"}
           </p>
         </div>
@@ -283,25 +368,31 @@ export function SyllabusNavigator({
             {mainTopics.map((topic) => {
               const selected = topic.id === selectedMainTopicId;
               const status = masteryStatusFromPercent(topic.masteryPercent);
+              const isPinnedMain =
+                pinnedPin?.kind === "mainTopic" &&
+                pinnedPin.mainTopicId === topic.id;
               return (
                 <li key={topic.id}>
-                  <button
-                    type="button"
-                    onClick={() => onMainTopicSelect(topic.id)}
-                    className={`w-full rounded-xl border text-left transition ${
-                      subjectPinFlow ? "p-2.5" : "rounded-2xl p-4"
-                    } ${
-                      selected
-                        ? "border-[#10B981] bg-white shadow-sm ring-1 ring-[#10B981]/30 dark:bg-[#273853]"
-                        : "border-slate-200 bg-white hover:border-slate-300 dark:border-[#2e4a73] dark:bg-[#273853]/60"
-                    }`}
-                  >
-                    <ProcessRow
+                  {subjectPinFlow ? (
+                    <MainTopicRow
                       topic={topic}
                       status={status}
-                      compact={subjectPinFlow}
+                      selected={selected}
+                      isPinnedMain={isPinnedMain}
+                      compact
+                      onSelect={() => onMainTopicSelect(topic.id)}
+                      onPin={() => onPinMainTopic(topic.id)}
                     />
-                  </button>
+                  ) : (
+                    <MainTopicRow
+                      topic={topic}
+                      status={status}
+                      selected={selected}
+                      isPinnedMain={isPinnedMain}
+                      onSelect={() => onMainTopicSelect(topic.id)}
+                      onPin={() => onPinMainTopic(topic.id)}
+                    />
+                  )}
                 </li>
               );
             })}
@@ -334,7 +425,7 @@ export function SyllabusNavigator({
               <li key={st.id}>
                 <SubtopicRow
                   subtopic={st}
-                  isCurrent={st.id === pinnedSubtopicId}
+                  isCurrent={subtopicIsPinned(pinnedPin, st.id)}
                   compact={subjectPinFlow}
                   onPractice={() => onPracticeSubtopic(st.id)}
                   onPin={() => onPinSubtopic(st.id)}
@@ -352,10 +443,12 @@ function ProcessRow({
   topic,
   status,
   compact,
+  isPinnedMain,
 }: {
   topic: SyllabusMainTopic;
   status: MasteryStatus;
   compact?: boolean;
+  isPinnedMain?: boolean;
 }) {
   return (
     <div className="flex items-start justify-between gap-2">
@@ -374,6 +467,12 @@ function ProcessRow({
             </>
           ) : (
             <>Topic {topic.index}: {topic.title}</>
+          )}
+          {isPinnedMain && (
+            <span className="ml-1.5 inline-flex items-center gap-0.5 rounded bg-[#0d3d32] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-white">
+              <Pin className="h-2.5 w-2.5" aria-hidden />
+              Current
+            </span>
           )}
         </p>
         <p

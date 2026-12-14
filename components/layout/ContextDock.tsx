@@ -2,15 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import {
-  BookOpen,
-  Calendar,
-  CheckSquare,
-  Plus,
-  Square,
-  Target,
-} from "lucide-react";
-import { yearGroupProfiles } from "@/data/yearGroupProfiles";
+import { Calendar, CheckSquare, Plus, Square } from "lucide-react";
 import { FOCUS_SUBJECT_OPTIONS } from "@/lib/focusSubjectOptions";
 import {
   dismissSuggestionId,
@@ -26,27 +18,23 @@ import {
   type SuggestionDraft,
 } from "@/services/revisionSuggester";
 import type { CreateTaskInput } from "@/services/taskService";
-import type { RevisionTaskKind, SubjectCode, TaskItem, UserStats } from "@/types";
+import type { RevisionTaskKind, SubjectCode, TaskItem } from "@/types";
 import type { TaskListFilter } from "@/services/taskService";
 import { RevisionTaskRow } from "@/components/schedule/RevisionTaskRow";
 import { createTask } from "@/services/taskService";
 import { notifyTasksChanged } from "@/lib/scheduleEvents";
 
 type ContextDockProps = {
-  stats: UserStats;
   tasks: TaskItem[];
   onToggleTask: (taskId: string) => void;
   onAddTask: (input: CreateTaskInput) => void;
-  onQuickPractice: () => void;
   className?: string;
 };
 
 export function ContextDock({
-  stats,
   tasks,
   onToggleTask,
   onAddTask,
-  onQuickPractice,
   className = "",
 }: ContextDockProps) {
   const [taskFilter, setTaskFilter] = useState<TaskListFilter>("all");
@@ -57,8 +45,6 @@ export function ContextDock({
   const [newTaskKind, setNewTaskKind] = useState<RevisionTaskKind>("custom");
   const [suggestions, setSuggestions] = useState<SuggestionDraft[]>([]);
 
-  const profile = yearGroupProfiles[stats.yearGroup];
-  const targetQuestions = profile?.targetQuestions ?? stats.targetDailyQuestions;
   const today = todayIso();
 
   const filteredTasks = tasks.filter((task) => {
@@ -78,16 +64,6 @@ export function ContextDock({
   }, [today, tasks]);
 
   const completedCount = tasks.filter((t) => t.isCompleted).length;
-  const questionsProgressPercent = Math.min(
-    100,
-    Math.round((stats.todayQuestionsSolved / targetQuestions) * 100),
-  );
-  const focusProgressPercent = Math.min(
-    100,
-    Math.round(
-      (stats.todayFocusMins / Math.max(1, stats.targetDailyFocusMins)) * 100,
-    ),
-  );
 
   const handleCreateTask = (e: FormEvent) => {
     e.preventDefault();
@@ -126,47 +102,9 @@ export function ContextDock({
   return (
     <aside
       className={`flex shrink-0 flex-col overflow-y-auto border-l border-slate-200/80 bg-white p-4 transition-colors duration-200 select-none dark:border-[#2e4a73]/60 dark:bg-[#1a2437] ${className}`}
-      aria-label="Practice target and tasks"
+      aria-label="Revision tasks"
     >
       <div className="space-y-4">
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-[#2e4a73] dark:bg-[#273853]">
-          <div className="flex items-center justify-between text-xs">
-            <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-white">
-              <Target className="h-3.5 w-3.5 text-[#10B981]" />
-              <span>Daily Practice Target</span>
-            </div>
-            <span className="rounded bg-emerald-100/80 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-              {stats.accuracyToday}% Acc
-            </span>
-          </div>
-
-          <div>
-            <div className="mb-1 flex items-baseline justify-between text-xs">
-              <span className="font-mono text-base font-extrabold tabular-nums text-slate-800 dark:text-white">
-                {stats.todayQuestionsSolved} / {targetQuestions} solved
-              </span>
-              <span className="text-[10px] text-slate-500 dark:text-[#a0b9d9]">
-                {questionsProgressPercent}%
-              </span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-[#1a2437]">
-              <div
-                className="h-full rounded-full bg-[#10B981] transition-all duration-500"
-                style={{ width: `${questionsProgressPercent}%` }}
-              />
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onQuickPractice}
-            className="flex w-full items-center justify-center gap-1 rounded-lg bg-[#10B981] py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-emerald-500"
-          >
-            <BookOpen className="h-3 w-3" />
-            Quick Practice Next (+25 XP)
-          </button>
-        </div>
-
         <div className="flex flex-col">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-[#f4f7fb]">

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  DEFAULT_CURRENT_BY_SUBJECT,
   DEFAULT_CURRENT_SUBTOPIC_ID,
   GCSE_SYLLABUS_BY_SUBJECT,
   getMainTopicForSubtopic,
@@ -11,6 +10,17 @@ import {
   type SyllabusSubjectCode,
 } from "@/data/gcseSyllabus";
 import type { TopicPracticeScope } from "@/lib/topic/topicPractice";
+import {
+  defaultPinsBySubject,
+  derivedCurrentBySubject,
+  findMainTopic,
+  parsePinsMap,
+  pinForSubject,
+  practiceScopeFromPin,
+  STORAGE_KEY_PINS_V2,
+  type PinsBySubject,
+  type SubjectPin,
+} from "@/lib/topic/subjectPin";
 import {
   consumePendingPracticeSubtopic,
   PRACTICE_SUBTOPIC_PRESET,
@@ -25,41 +35,61 @@ const STORAGE_KEY_LEGACY = "studygrove.currentSubtopicId";
 
 export type CurrentSubtopicsBySubject = Record<SyllabusSubjectCode, string>;
 
-function loadStoredMap(): CurrentSubtopicsBySubject {
-  const base = { ...DEFAULT_CURRENT_BY_SUBJECT };
+function loadLegacySubtopicMap(): Partial<Record<SyllabusSubjectCode, string>> {
+  const partial: Partial<Record<SyllabusSubjectCode, string>> = {};
   try {
     const raw = localStorage.getItem(STORAGE_KEY_MAP);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<CurrentSubtopicsBySubject>;
-      for (const sub of Object.keys(base) as SyllabusSubjectCode[]) {
-        const id = parsed[sub];
-        if (id && getSubtopicById(id)) base[sub] = id;
+      for (const [code, id] of Object.entries(parsed)) {
+        if (id && getSubtopicById(id)) {
+          partial[code as SyllabusSubjectCode] = id;
+        }
       }
-      return base;
+      return partial;
     }
     const legacy = localStorage.getItem(STORAGE_KEY_LEGACY);
     if (legacy) {
       const st = getSubtopicById(legacy);
       const syllabusSub = st ? syllabusSubjectForSubtopic(st) : undefined;
-      if (syllabusSub) base[syllabusSub] = legacy;
+      if (syllabusSub) partial[syllabusSub] = legacy;
     }
   } catch {
     /* ignore */
   }
-  return base;
+  return partial;
 }
 
-function persistMap(map: CurrentSubtopicsBySubject) {
+function persistPins(pins: PinsBySubject) {
   try {
-    localStorage.setItem(STORAGE_KEY_MAP, JSON.stringify(map));
+    localStorage.setItem(STORAGE_KEY_PINS_V2, JSON.stringify(pins));
+    const legacy = derivedCurrentBySubject(pins);
+    localStorage.setItem(STORAGE_KEY_MAP, JSON.stringify(legacy));
   } catch {
     /* ignore */
   }
 }
 
+function loadStoredPins(): PinsBySubject {
+  try {
+    const v2 = localStorage.getItem(STORAGE_KEY_PINS_V2);
+    if (v2) return parsePinsMap(v2);
+  } catch {
+    /* ignore */
+  }
+  return parsePinsMap(null, loadLegacySubtopicMap());
+}
+
+function mainTopicIdForPin(pin: SubjectPin | undefined): string | undefined {
+  if (!pin) return undefined;
+  if (pin.kind === "mainTopic") return pin.mainTopicId;
+  return getMainTopicForSubtopic(pin.subtopicId)?.id;
+}
+
 export function useStudyTopicSelection() {
-  const [currentBySubject, setCurrentBySubject] =
-    useState<CurrentSubtopicsBySubject>(DEFAULT_CURRENT_BY_SUBJECT);
+  const [pinsBySubject, setPinsBySubject] = useState<PinsBySubject>(
+    defaultPinsBySubject,
+  );
   const [focusSubject, setFocusSubject] =
     useState<SyllabusSubjectCode>("PHYSICS");
   const [syllabusSubject, setSyllabusSubject] =
@@ -74,14 +104,19 @@ export function useStudyTopicSelection() {
   });
   const [hydrated, setHydrated] = useState(false);
 
+  const currentBySubject = useMemo(
+    () => derivedCurrentBySubject(pinsBySubject),
+    [pinsBySubject],
+  );
+
   useEffect(() => {
-    const map = loadStoredMap();
+    const pins = loadStoredPins();
     let focus: SyllabusSubjectCode = "PHYSICS";
     try {
       const storedFocus = localStorage.getItem(STORAGE_SYLLABUS_FOCUS);
       if (
         storedFocus &&
-        (Object.keys(DEFAULT_CURRENT_BY_SUBJECT) as SyllabusSubjectCode[]).includes(
+        (Object.keys(pins) as SyllabusSubjectCode[]).includes(
           storedFocus as SyllabusSubjectCode,
         )
       ) {
@@ -90,22 +125,26 @@ export function useStudyTopicSelection() {
     } catch {
       /* ignore */
     }
-    setCurrentBySubject(map);
+    setPinsBySubject(pins);
     setFocusSubject(focus);
     setSyllabusSubject(focus);
-    const focusId = map[focus] ?? map.PHYSICS;
-    const main = getMainTopicForSubtopic(focusId);
-    if (main) setSelectedMainTopicId(main.id);
-    const st = getSubtopicById(focusId);
-    if (st) setPracticeScope({ mode: "subtopic", subtopic: st });
+    const focusPin = pinForSubject(pins, focus);
+    const mainId = mainTopicIdForPin(focusPin);
+    if (mainId) setSelectedMainTopicId(mainId);
+    const scope = practiceScopeFromPin(focusPin, focus);
+    if (scope) setPracticeScope(scope);
+
     const pendingPractice = consumePendingPracticeSubtopic();
     if (pendingPractice) {
       const pst = getSubtopicById(pendingPractice);
       const syllabusSub = pst ? syllabusSubjectForSubtopic(pst) : undefined;
       if (pst && syllabusSub) {
-        const nextMap = { ...map, [syllabusSub]: pendingPractice };
-        setCurrentBySubject(nextMap);
-        persistMap(nextMap);
+        const nextPins = {
+          ...pins,
+          [syllabusSub]: { kind: "subtopic" as const, subtopicId: pendingPractice },
+        };
+        setPinsBySubject(nextPins);
+        persistPins(nextPins);
         setFocusSubject(syllabusSub);
         setSyllabusSubject(syllabusSub);
         const pmain = getMainTopicForSubtopic(pendingPractice);
@@ -130,43 +169,72 @@ export function useStudyTopicSelection() {
   const activeMainTopic =
     mainTopics.find((t) => t.id === selectedMainTopicId) ?? mainTopics[0];
 
-  const pinAsCurrent = useCallback((subtopicId: string) => {
-    const st = getSubtopicById(subtopicId);
-    if (!st) return;
-    const syllabusSub = syllabusSubjectForSubtopic(st);
-    if (!syllabusSub) return;
+  const getPinForSubject = useCallback(
+    (code: SyllabusSubjectCode): SubjectPin =>
+      pinForSubject(pinsBySubject, code),
+    [pinsBySubject],
+  );
 
-    setCurrentBySubject((prev) => {
-      const next = { ...prev, [syllabusSub]: subtopicId };
-      persistMap(next);
-      return next;
-    });
+  const applyPin = useCallback(
+    (syllabusSub: SyllabusSubjectCode, pin: SubjectPin) => {
+      setPinsBySubject((prev) => {
+        const next = { ...prev, [syllabusSub]: pin };
+        persistPins(next);
+        return next;
+      });
+      setFocusSubject(syllabusSub);
+      setSyllabusSubject(syllabusSub);
+      try {
+        localStorage.setItem(STORAGE_SYLLABUS_FOCUS, syllabusSub);
+        notifySyllabusFocusChanged(syllabusSub);
+      } catch {
+        /* ignore */
+      }
+      const mainId = mainTopicIdForPin(pin);
+      if (mainId) setSelectedMainTopicId(mainId);
+      const scope = practiceScopeFromPin(pin, syllabusSub);
+      if (scope) setPracticeScope(scope);
+    },
+    [],
+  );
 
-    setFocusSubject(syllabusSub);
-    setSyllabusSubject(syllabusSub);
-    try {
-      localStorage.setItem(STORAGE_SYLLABUS_FOCUS, syllabusSub);
-      notifySyllabusFocusChanged(syllabusSub);
-    } catch {
-      /* ignore */
-    }
+  const pinAsCurrent = useCallback(
+    (subtopicId: string) => {
+      const st = getSubtopicById(subtopicId);
+      if (!st) return;
+      const syllabusSub = syllabusSubjectForSubtopic(st);
+      if (!syllabusSub) return;
+      applyPin(syllabusSub, { kind: "subtopic", subtopicId });
+    },
+    [applyPin],
+  );
 
-    const main = getMainTopicForSubtopic(subtopicId);
-    if (main) setSelectedMainTopicId(main.id);
-  }, []);
+  const pinMainTopicAsCurrent = useCallback(
+    (mainTopicId: string, subject?: SyllabusSubjectCode) => {
+      const syllabusSub = subject ?? syllabusSubject;
+      const main = findMainTopic(syllabusSub, mainTopicId);
+      if (!main) return;
+      applyPin(syllabusSub, { kind: "mainTopic", mainTopicId: main.id });
+    },
+    [applyPin, syllabusSubject],
+  );
 
-  const setFocus = useCallback((code: SyllabusSubjectCode) => {
-    setFocusSubject(code);
-    setSyllabusSubject(code);
-    try {
-      localStorage.setItem(STORAGE_SYLLABUS_FOCUS, code);
-    } catch {
-      /* ignore */
-    }
-    notifySyllabusFocusChanged(code);
-    const main = getMainTopicForSubtopic(currentBySubject[code]);
-    if (main) setSelectedMainTopicId(main.id);
-  }, [currentBySubject]);
+  const setFocus = useCallback(
+    (code: SyllabusSubjectCode) => {
+      setFocusSubject(code);
+      setSyllabusSubject(code);
+      try {
+        localStorage.setItem(STORAGE_SYLLABUS_FOCUS, code);
+      } catch {
+        /* ignore */
+      }
+      notifySyllabusFocusChanged(code);
+      const pin = pinForSubject(pinsBySubject, code);
+      const mainId = mainTopicIdForPin(pin);
+      if (mainId) setSelectedMainTopicId(mainId);
+    },
+    [pinsBySubject],
+  );
 
   const practiceSubtopic = useCallback((subtopicId: string) => {
     const st = getSubtopicById(subtopicId);
@@ -183,25 +251,21 @@ export function useStudyTopicSelection() {
       const st = getSubtopicById(id);
       if (!st) return;
       pinAsCurrent(id);
-      setPracticeScope({ mode: "subtopic", subtopic: st });
     };
     window.addEventListener(PRACTICE_SUBTOPIC_PRESET, onPreset);
     return () => window.removeEventListener(PRACTICE_SUBTOPIC_PRESET, onPreset);
   }, [pinAsCurrent]);
 
   const practiceCurrentTopic = useCallback(() => {
-    const st = getSubtopicById(currentBySubject[focusSubject]);
-    if (st) setPracticeScope({ mode: "subtopic", subtopic: st });
-  }, [currentBySubject, focusSubject]);
+    const pin = pinForSubject(pinsBySubject, focusSubject);
+    const scope = practiceScopeFromPin(pin, focusSubject);
+    if (scope) setPracticeScope(scope);
+  }, [pinsBySubject, focusSubject]);
 
   const practiceWholeMainTopic = useCallback(() => {
     if (!activeMainTopic) return;
-    setPracticeScope({
-      mode: "mainTopic",
-      mainTopicId: activeMainTopic.id,
-      subtopicIds: activeMainTopic.subtopics.map((s) => s.id),
-    });
-  }, [activeMainTopic]);
+    pinMainTopicAsCurrent(activeMainTopic.id, syllabusSubject);
+  }, [activeMainTopic, pinMainTopicAsCurrent, syllabusSubject]);
 
   const handleSubjectChange = useCallback(
     (code: SyllabusSubjectCode) => {
@@ -213,13 +277,14 @@ export function useStudyTopicSelection() {
         /* ignore */
       }
       notifySyllabusFocusChanged(code);
-      const pinnedId = currentBySubject[code];
-      const main =
-        getMainTopicForSubtopic(pinnedId) ??
-        GCSE_SYLLABUS_BY_SUBJECT[code][0];
-      if (main) setSelectedMainTopicId(main.id);
+      const pin = pinForSubject(pinsBySubject, code);
+      const mainId =
+        mainTopicIdForPin(pin) ?? GCSE_SYLLABUS_BY_SUBJECT[code][0]?.id;
+      if (mainId) setSelectedMainTopicId(mainId);
+      const scope = practiceScopeFromPin(pin, code);
+      if (scope) setPracticeScope(scope);
     },
-    [currentBySubject],
+    [pinsBySubject],
   );
 
   const openSyllabusForSubject = useCallback(
@@ -232,17 +297,19 @@ export function useStudyTopicSelection() {
         /* ignore */
       }
       notifySyllabusFocusChanged(code);
-      const pinnedId = currentBySubject[code];
-      const main =
-        getMainTopicForSubtopic(pinnedId) ?? GCSE_SYLLABUS_BY_SUBJECT[code][0];
-      if (main) setSelectedMainTopicId(main.id);
+      const pin = pinForSubject(pinsBySubject, code);
+      const mainId =
+        mainTopicIdForPin(pin) ?? GCSE_SYLLABUS_BY_SUBJECT[code][0]?.id;
+      if (mainId) setSelectedMainTopicId(mainId);
       setShowSyllabus(true);
     },
-    [currentBySubject],
+    [pinsBySubject],
   );
 
   return {
     hydrated,
+    pinsBySubject,
+    getPinForSubject,
     currentBySubject,
     focusSubject,
     setFocus,
@@ -260,6 +327,7 @@ export function useStudyTopicSelection() {
     openSyllabusForSubject,
     practiceScope,
     pinAsCurrent,
+    pinMainTopicAsCurrent,
     practiceSubtopic,
     practiceCurrentTopic,
     practiceWholeMainTopic,

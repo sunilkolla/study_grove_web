@@ -49,7 +49,6 @@ A **UK GCSE study app** for Years 8–11 students. It helps them **Prepare → P
 - Avatar + name ("Hansi · Year 10 · GCSE")
 
 ### 3. Right Dock (fixed, 320px, collapsible)
-- **Daily Practice Target** card: progress bar + "Practice Next (+25 XP)" button
 - **Revision Tasks** list: filter pills (All / Today / Upcoming), checkboxes, due-date tags
 - **Floating bottom-right:** "25m Focus" mini-timer button
 
