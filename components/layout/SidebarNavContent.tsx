@@ -14,6 +14,7 @@ import {
   TreePine,
   UserRound,
 } from "lucide-react";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import { SubjectIcon } from "@/components/common/SubjectIcon";
 import { ThemeSwitcher } from "@/components/common/ThemeSwitcher";
 import { examBoardSidebarLabel } from "@/lib/examBoards";
@@ -66,8 +67,8 @@ export function SidebarNavContent({
   const pathname = usePathname();
 
   return (
-    <>
-      <div className="p-5 pb-3">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <div className="shrink-0 p-5 pb-3">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-[#1e3a34] shadow-sm ring-2 ring-emerald-400/20">
             <TreePine className="h-5 w-5 text-emerald-200" />
@@ -95,7 +96,7 @@ export function SidebarNavContent({
         </div>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-2">
         <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-[#6d94c3] dark:text-[#a0b9d9]">
           Workspace
         </p>
@@ -165,7 +166,7 @@ export function SidebarNavContent({
         </div>
       </nav>
 
-      <div className="space-y-2.5 border-t border-[#e8edf6] bg-[#f4f7fb]/60 p-3 dark:border-[#2e4a73]/60 dark:bg-[#1a2437]/90">
+      <div className="mt-auto shrink-0 space-y-2.5 border-t border-[#e8edf6] bg-[#f4f7fb]/60 p-3 dark:border-[#2e4a73]/60 dark:bg-[#1a2437]/90">
         <button
           type="button"
           onClick={() => {
@@ -228,7 +229,9 @@ export function SidebarNavContent({
           <Settings className="h-4 w-4 text-[#6d94c3] dark:text-[#a0b9d9]" />
           <span>Settings &amp; Syllabus</span>
         </Link>
+
+        <SignOutButton className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#6d94c3] transition-colors hover:bg-white hover:text-rose-700 dark:text-[#a0b9d9] dark:hover:bg-[#273853] dark:hover:text-rose-300" />
       </div>
-    </>
+    </div>
   );
 }

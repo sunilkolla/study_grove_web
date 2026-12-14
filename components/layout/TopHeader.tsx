@@ -11,6 +11,7 @@ import {
   Menu,
   Search,
 } from "lucide-react";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import { ThemeSwitcher } from "@/components/common/ThemeSwitcher";
 import { examBoardLabel } from "@/lib/examBoards";
 import { yearGroupTrackLabel } from "@/lib/yearGroups";
@@ -229,6 +230,10 @@ export function TopHeader({
               >
                 Edit profile →
               </Link>
+              <SignOutButton
+                onSignOut={() => setShowProfileMenu(false)}
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 dark:border-[#395e90] dark:text-rose-300 dark:hover:bg-rose-950/40"
+              />
             </div>
           )}
         </div>

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { QuizzesPageClient } from "@/components/quiz/QuizzesPageClient";
 import { fetchPracticeQuestions } from "@/services/questionService";
-import { fetchUserStats } from "@/services/userService";
+import { fetchUserStats } from "@/services/userService.server";
 
 export default async function QuizzesPage() {
   await connection();

@@ -38,3 +38,10 @@ Legacy day/week/year hub (`ScheduleHubClient`) is superseded by this flow; term/
 ## Question bank
 
 Year 9 Chemistry **Particles & Matter** items live in `data/questions/year9/chemistryMatter.ts` (source notes in `_reference/chemistry_year9_atom.txt`) and are merged in `chemistry.ts` for `mockQuestions` / Practice Hub.
+
+## Auth & backend (Phase 7)
+
+- **Supabase Auth** (email + Google) replaces the dev cookie when `NEXT_PUBLIC_SUPABASE_*` env vars are set. See [`supabase/README.md`](supabase/README.md).
+- **Postgres** tables: `profiles`, `tasks`, `flashcard_reviews`, `forest_trees`, `academic_year_plans` (`supabase/migrations/001_initial_schema.sql`).
+- **Services** read/write through persistence helpers (`profilePersistence`, `taskPersistence`, …). `mockSessionStore` remains only for `STUDYGROVE_MOCK_AUTH=1` or missing Supabase config.
+- Practice **questions** stay file-based (`data/questions/`) until explicitly seeded.

@@ -1,13 +1,10 @@
 import type { ForestTree, GroveBucket, SubjectCode } from "@/types";
-import {
-  getSessionForestTrees,
-  prependSessionForestTree,
-} from "./mockSessionStore";
+import { insertForestTree, loadForestTrees } from "./forestPersistence";
 import type { FocusDuration } from "./focusService";
 import type { FocusMode } from "@/lib/focusPreferences";
 
 export async function fetchForestTrees(): Promise<ForestTree[]> {
-  return getSessionForestTrees();
+  return loadForestTrees();
 }
 
 export function speciesForFocusSession(
@@ -49,8 +46,8 @@ export function forestTreeFromFocusSession(
   };
 }
 
-export function recordForestTree(tree: ForestTree): void {
-  prependSessionForestTree(tree);
+export async function recordForestTree(tree: ForestTree): Promise<void> {
+  await insertForestTree(tree);
 }
 
 export type SpeciesBreakdownRow = {

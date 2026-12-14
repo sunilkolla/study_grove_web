@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { DEV_AUTH_COOKIE } from "@/lib/auth/devGate";
+import { isMockAuthEnabled, isSupabaseConfigured } from "@/lib/supabase/env";
+import { updateSupabaseSession } from "@/lib/supabase/middleware";
 
 const STUDY_PATHS = [
   "/dashboard",
@@ -27,9 +29,21 @@ function isAuthPath(pathname: string): boolean {
   return pathname === "/auth/login" || pathname === "/auth/signup";
 }
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const authed = hasDevAuth(request);
+  const useSupabase =
+    isSupabaseConfigured() && !isMockAuthEnabled();
+
+  let authed = false;
+  let response = NextResponse.next({ request });
+
+  if (useSupabase) {
+    const session = await updateSupabaseSession(request);
+    response = session.response;
+    authed = Boolean(session.user);
+  } else {
+    authed = hasDevAuth(request);
+  }
 
   if (isStudyPath(pathname) && !authed) {
     const login = new URL("/auth/login", request.url);
@@ -46,7 +60,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(dest, request.url));
   }
 
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {
@@ -61,5 +75,6 @@ export const config = {
     "/settings/:path*",
     "/auth/login",
     "/auth/signup",
+    "/auth/callback",
   ],
 };

@@ -1,8 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SchedulePage as SchedulePageClient } from "@/components/schedule/SchedulePage";
-import { fetchTasks, getWeekProgress } from "@/services/taskService";
-import { fetchUserStats } from "@/services/userService";
+import { fetchTasks, getWeekProgress } from "@/services/taskService.server";
+import { fetchUserStats } from "@/services/userService.server";
 
 export default async function ScheduleRoutePage() {
   await connection();

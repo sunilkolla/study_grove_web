@@ -8,7 +8,7 @@ import { todayIso } from "@/lib/revisionDates";
 import type { RevisionTaskKind, SubjectCode, TaskItem } from "@/types";
 import { fetchDeckSummaries } from "./flashcardService";
 import { fetchTasks } from "./taskService";
-import { getSessionUserStats } from "./mockSessionStore";
+import { loadUserStatsBase } from "./profilePersistence";
 
 export type SuggestionDraft = {
   id: string;
@@ -30,7 +30,7 @@ function syllabusCodeFromSubject(subject: SubjectCode): SyllabusSubjectCode {
 export async function buildDailySuggestions(
   forDate: string = todayIso(),
 ): Promise<SuggestionDraft[]> {
-  const stats = getSessionUserStats();
+  const stats = await loadUserStatsBase();
   const existing = await fetchTasks();
   const existingIds = new Set(existing.map((t) => t.id));
   const suggestions: SuggestionDraft[] = [];

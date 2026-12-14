@@ -3,7 +3,7 @@ import {
   forestTreeFromFocusSession,
   recordForestTree,
 } from "./groveService";
-import { getSessionUserStats, setSessionUserStats } from "./mockSessionStore";
+import { loadUserStatsBase, persistUserStats } from "./profilePersistence";
 import type { FocusMode } from "@/lib/focusPreferences";
 
 export type FocusDuration = 25 | 50;
@@ -22,14 +22,14 @@ export async function completeFocusSession(
   mode: FocusMode,
   subject?: SubjectCode,
 ): Promise<UserStats> {
-  const current = getSessionUserStats();
+  const current = await loadUserStatsBase();
   const next: UserStats = {
     ...current,
     totalXP: current.totalXP + xpForFocusDuration(durationMins),
     todayFocusMins: current.todayFocusMins + durationMins,
     forestTreesCount: current.forestTreesCount + 1,
   };
-  setSessionUserStats(next);
-  recordForestTree(forestTreeFromFocusSession(durationMins, mode, subject));
+  await persistUserStats(next);
+  await recordForestTree(forestTreeFromFocusSession(durationMins, mode, subject));
   return next;
 }

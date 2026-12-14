@@ -18,15 +18,15 @@ import type {
   TermGoalAssignment,
 } from "@/types";
 import {
-  getSessionAcademicYearPlan,
-  setSessionAcademicYearPlan,
-} from "./mockSessionStore";
+  loadAcademicYearPlan,
+  saveAcademicYearPlan,
+} from "./academicPlanPersistence";
+import { loadUserStatsBase } from "./profilePersistence";
 import { bulkCreateTasks } from "./taskService";
-import { getSessionUserStats } from "./mockSessionStore";
 
 export async function fetchAcademicYearPlan(): Promise<AcademicYearPlan> {
-  const plan = getSessionAcademicYearPlan();
-  const stats = getSessionUserStats();
+  const plan = await loadAcademicYearPlan();
+  const stats = await loadUserStatsBase();
   const label = academicYearLabel();
   if (plan.yearLabel !== label) {
     const refreshed: AcademicYearPlan = {
@@ -36,7 +36,7 @@ export async function fetchAcademicYearPlan(): Promise<AcademicYearPlan> {
       termGoals: plan.termGoals,
       milestones: defaultMilestonesForYear(label),
     };
-    setSessionAcademicYearPlan(refreshed);
+    await saveAcademicYearPlan(refreshed);
     return refreshed;
   }
   return plan;
@@ -45,7 +45,7 @@ export async function fetchAcademicYearPlan(): Promise<AcademicYearPlan> {
 export async function saveTermGoal(
   goal: TermGoalAssignment,
 ): Promise<AcademicYearPlan> {
-  const plan = getSessionAcademicYearPlan();
+  const plan = await loadAcademicYearPlan();
   const without = plan.termGoals.filter(
     (g) =>
       !(
@@ -58,8 +58,7 @@ export async function saveTermGoal(
     ...plan,
     termGoals: [...without, goal],
   };
-  setSessionAcademicYearPlan(next);
-  return next;
+  return saveAcademicYearPlan(next);
 }
 
 export async function removeTermGoal(
@@ -67,7 +66,7 @@ export async function removeTermGoal(
   syllabusSubject: string,
   mainTopicId: string,
 ): Promise<AcademicYearPlan> {
-  const plan = getSessionAcademicYearPlan();
+  const plan = await loadAcademicYearPlan();
   const next: AcademicYearPlan = {
     ...plan,
     termGoals: plan.termGoals.filter(
@@ -79,8 +78,7 @@ export async function removeTermGoal(
         ),
     ),
   };
-  setSessionAcademicYearPlan(next);
-  return next;
+  return saveAcademicYearPlan(next);
 }
 
 function syllabusSubjectToCode(code: SyllabusSubjectCode): SubjectCode {

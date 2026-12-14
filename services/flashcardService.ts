@@ -5,14 +5,13 @@ import {
 } from "@/lib/flashcards/filterFlashcards";
 import { labelForTopicNodeId } from "@/lib/flashcards/topicLabels";
 import { initialSm2State, scheduleSm2Review, xpForSm2Rating, type Sm2Rating } from "@/lib/sm2";
+import { getAuthenticatedSupabase } from "@/lib/supabase/getClientForService";
 import type { Flashcard, FlashcardReview, SubjectCode } from "@/types";
 import {
-  getSessionFlashcardReview,
-  getSessionFlashcardReviews,
-  setSessionFlashcardReview,
-} from "./mockSessionStore";
-
-const MOCK_USER_ID = "user-hansi";
+  loadFlashcardReview,
+  loadFlashcardReviewsMap,
+  saveFlashcardReview,
+} from "./flashcardReviewStore";
 
 export type DeckTopicOption = {
   topicNodeId: string;
@@ -66,25 +65,48 @@ function profilePool(filters: FlashcardFilters = {}): Flashcard[] {
   return filterFlashcardsForProfile(mockFlashcards, filters);
 }
 
-function ensureReview(flashcardId: string): FlashcardReview {
-  const existing = getSessionFlashcardReview(flashcardId);
+async function defaultUserId(): Promise<string> {
+  const ctx = await getAuthenticatedSupabase();
+  return ctx?.userId ?? "user-local";
+}
+
+async function ensureReview(
+  flashcardId: string,
+  reviews: Record<string, FlashcardReview>,
+): Promise<FlashcardReview> {
+  const existing = reviews[flashcardId] ?? (await loadFlashcardReview(flashcardId));
   if (existing) return existing;
+  const userId = await defaultUserId();
   const fresh = scheduleSm2Review(initialSm2State(), "again");
   const review: FlashcardReview = {
     id: `rev-${flashcardId}`,
-    userId: MOCK_USER_ID,
+    userId,
     flashcardId,
     boxNumber: 1,
     easeFactor: fresh.easeFactor,
     intervalDays: 0,
     nextReviewDate: todayIso(),
   };
-  setSessionFlashcardReview(review);
+  await saveFlashcardReview(review);
   return review;
 }
 
-function isDueToday(cardId: string, reviews: Record<string, FlashcardReview>, today: string): boolean {
-  const rev = reviews[cardId] ?? ensureReview(cardId);
+function isDueToday(
+  cardId: string,
+  reviews: Record<string, FlashcardReview>,
+  today: string,
+): boolean {
+  const rev = reviews[cardId];
+  if (!rev) return true;
+  return rev.nextReviewDate <= today;
+}
+
+async function isDueTodayAsync(
+  cardId: string,
+  reviews: Record<string, FlashcardReview>,
+  today: string,
+): Promise<boolean> {
+  const rev = reviews[cardId] ?? (await ensureReview(cardId, reviews));
   return rev.nextReviewDate <= today;
 }
 
@@ -133,13 +155,12 @@ export async function fetchLeitnerBoxStats(
   filters: FlashcardFilters = {},
 ): Promise<LeitnerBoxStat[]> {
   const poolIds = new Set(profilePool(filters).map((c) => c.id));
-  const reviews = Object.values(getSessionFlashcardReviews()).filter((r) =>
-    poolIds.has(r.flashcardId),
-  );
+  const reviews = await loadFlashcardReviewsMap();
+  const list = Object.values(reviews).filter((r) => poolIds.has(r.flashcardId));
   return [1, 2, 3, 4, 5].map((box) => ({
     box,
     interval: LEITNER_INTERVALS[box] ?? `Box ${box}`,
-    count: reviews.filter((r) => r.boxNumber === box).length,
+    count: list.filter((r) => r.boxNumber === box).length,
   }));
 }
 
@@ -147,7 +168,7 @@ export async function fetchDeckSummaries(
   filters: FlashcardFilters = {},
 ): Promise<DeckSummary[]> {
   const pool = profilePool(filters);
-  const reviews = getSessionFlashcardReviews();
+  const reviews = await loadFlashcardReviewsMap();
   const today = todayIso();
   const subjects = [...new Set(pool.map((c) => c.subject))] as SubjectCode[];
 
@@ -179,16 +200,20 @@ export async function fetchDueFlashcardsForSubject(
   options: FetchDueOptions = {},
 ): Promise<Flashcard[]> {
   const today = todayIso();
-  const reviews = getSessionFlashcardReviews();
+  const reviews = await loadFlashcardReviewsMap();
   const topicIds = options.topicNodeIds?.filter(Boolean);
   const topicFilter =
     topicIds && topicIds.length > 0 ? new Set(topicIds) : null;
 
-  return profilePool(filters)
-    .filter((c) => c.subject === subject)
-    .filter((c) => !topicFilter || topicFilter.has(c.topicNodeId))
-    .filter((c) => isDueToday(c.id, reviews, today))
-    .map((c) => ({ ...c }));
+  const due: Flashcard[] = [];
+  for (const c of profilePool(filters)) {
+    if (c.subject !== subject) continue;
+    if (topicFilter && !topicFilter.has(c.topicNodeId)) continue;
+    if (await isDueTodayAsync(c.id, reviews, today)) {
+      due.push({ ...c });
+    }
+  }
+  return due;
 }
 
 export type SubmitReviewResult = {
@@ -200,7 +225,8 @@ export async function submitFlashcardReview(
   flashcardId: string,
   rating: Sm2Rating,
 ): Promise<SubmitReviewResult> {
-  const prev = ensureReview(flashcardId);
+  const reviews = await loadFlashcardReviewsMap();
+  const prev = await ensureReview(flashcardId, reviews);
   const sm2Prev = {
     repetition: Math.max(0, prev.boxNumber - 1),
     easeFactor: prev.easeFactor,
@@ -214,7 +240,7 @@ export async function submitFlashcardReview(
     intervalDays: scheduled.intervalDays,
     nextReviewDate: scheduled.nextReviewDate,
   };
-  setSessionFlashcardReview(review);
+  await saveFlashcardReview(review);
   return { review, xp: xpForSm2Rating(rating) };
 }
 

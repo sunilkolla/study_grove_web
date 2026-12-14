@@ -13,33 +13,18 @@ import {
   parseLegacyDueLabel,
   todayIso,
 } from "@/lib/revisionDates";
-import { getSessionTasks, setSessionTasks } from "./mockSessionStore";
+import { normalizeAllTasks, normalizeTask } from "@/lib/tasks/normalizeTask";
+import { loadAllTasks, saveAllTasks } from "./taskPersistence";
 
 export type TaskListFilter = "all" | "today" | "upcoming";
 
+export { normalizeTask };
+
 const UPCOMING_DAYS = 14;
 
-export function normalizeTask(raw: TaskItem): TaskItem {
-  const dueDate =
-    raw.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(raw.dueDate)
-      ? raw.dueDate
-      : parseLegacyDueLabel(raw.dueDateLabel ?? "by Today");
-  return {
-    ...raw,
-    dueDate,
-    dueDateLabel: formatDueDateLabel(dueDate),
-    source: raw.source ?? "manual",
-    kind: raw.kind ?? "custom",
-    weekOf: raw.weekOf ?? mondayOfWeekIso(dueDate),
-  };
-}
-
-function normalizeAll(tasks: TaskItem[]): TaskItem[] {
-  return tasks.map(normalizeTask);
-}
-
 export async function fetchTasks(): Promise<TaskItem[]> {
-  return normalizeAll(getSessionTasks());
+  const tasks = await loadAllTasks();
+  return normalizeAllTasks(tasks);
 }
 
 function matchesFilter(task: TaskItem, filter: TaskListFilter): boolean {
@@ -86,14 +71,15 @@ export async function toggleTaskCompletion(taskId: string): Promise<{
   justCompleted: boolean;
 }> {
   let justCompleted = false;
-  const next = normalizeAll(getSessionTasks()).map((t) => {
+  const current = normalizeAllTasks(await loadAllTasks());
+  const next = current.map((t) => {
     if (t.id !== taskId) return t;
     const isCompleted = !t.isCompleted;
     if (isCompleted && !t.isCompleted) justCompleted = true;
     return { ...t, isCompleted };
   });
-  setSessionTasks(next);
-  return { tasks: next, justCompleted };
+  const saved = await saveAllTasks(next);
+  return { tasks: saved, justCompleted };
 }
 
 export type CreateTaskInput = {
@@ -131,10 +117,9 @@ export async function createTask(input: CreateTaskInput): Promise<TaskItem[]> {
     termId: input.termId,
     weekOf: mondayOfWeekIso(dueDate),
   });
-  const existing = normalizeAll(getSessionTasks());
+  const existing = normalizeAllTasks(await loadAllTasks());
   if (existing.some((t) => t.id === newTask.id)) return existing;
-  setSessionTasks([newTask, ...existing]);
-  return getSessionTasks();
+  return saveAllTasks([newTask, ...existing]);
 }
 
 /** @deprecated Use createTask with dueDate */
@@ -154,7 +139,7 @@ export async function updateTaskDueDate(
   taskId: string,
   dueDate: string,
 ): Promise<TaskItem[]> {
-  const next = normalizeAll(getSessionTasks()).map((t) =>
+  const next = normalizeAllTasks(await loadAllTasks()).map((t) =>
     t.id === taskId
       ? {
           ...t,
@@ -164,28 +149,25 @@ export async function updateTaskDueDate(
         }
       : t,
   );
-  setSessionTasks(next);
-  return next;
+  return saveAllTasks(next);
 }
 
 export async function upsertTask(task: TaskItem): Promise<TaskItem[]> {
   const normalized = normalizeTask(task);
-  const existing = normalizeAll(getSessionTasks());
+  const existing = normalizeAllTasks(await loadAllTasks());
   const idx = existing.findIndex((t) => t.id === normalized.id);
   if (idx >= 0) {
     const next = [...existing];
     next[idx] = normalized;
-    setSessionTasks(next);
-    return next;
+    return saveAllTasks(next);
   }
-  setSessionTasks([normalized, ...existing]);
-  return getSessionTasks();
+  return saveAllTasks([normalized, ...existing]);
 }
 
 export async function bulkCreateTasks(
   items: CreateTaskInput[],
 ): Promise<TaskItem[]> {
-  let list = normalizeAll(getSessionTasks());
+  let list = normalizeAllTasks(await loadAllTasks());
   for (const input of items) {
     const dueDate =
       input.dueDate ??
@@ -211,8 +193,7 @@ export async function bulkCreateTasks(
       list = [newTask, ...list];
     }
   }
-  setSessionTasks(list);
-  return list;
+  return saveAllTasks(list);
 }
 
 export async function getTaskProgress(): Promise<{

@@ -28,9 +28,9 @@ Phase 6: Flashcards
 6.2 SM-2 rating buttons — done
 
 Phase 7: Backend
-7.1 Supabase auth (Google + Email)
-7.2 Postgres tables + seed data
-7.3 Swap services/ mock → Supabase queries
+7.1 Supabase auth (Google + Email) — done (see supabase/README.md)
+7.2 Postgres tables + seed data — done (migrations + bootstrap)
+7.3 Swap services/ mock → Supabase queries — done (persistence helpers; mock fallback)
 
 Phase 8: Monetization
 8.1 Stripe Checkout (monthly + annual)

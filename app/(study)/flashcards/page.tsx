@@ -4,7 +4,7 @@ import {
   fetchDeckSummaries,
   fetchLeitnerBoxStats,
 } from "@/services/flashcardService";
-import { fetchUserStats } from "@/services/userService";
+import { fetchUserStats } from "@/services/userService.server";
 
 export default async function FlashcardsPage() {
   await connection();
