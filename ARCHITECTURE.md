@@ -44,4 +44,4 @@ Year 9 Chemistry **Particles & Matter** items live in `data/questions/year9/chem
 - **Supabase Auth** (email + Google) replaces the dev cookie when `NEXT_PUBLIC_SUPABASE_*` env vars are set. See [`supabase/README.md`](supabase/README.md).
 - **Postgres** tables: `profiles`, `tasks`, `flashcard_reviews`, `forest_trees`, `academic_year_plans` (`supabase/migrations/001_initial_schema.sql`).
 - **Services** read/write through persistence helpers (`profilePersistence`, `taskPersistence`, …). `mockSessionStore` remains only for `STUDYGROVE_MOCK_AUTH=1` or missing Supabase config.
-- Practice **questions** stay file-based (`data/questions/`) until explicitly seeded.
+- Practice **questions**: live bank in Supabase `practice_questions` (reviewed only for students). Author in `data/questions/` + `npm run validate:questions`; seed with `npm run seed:questions` or **`/admin/questions`** (JSON upload). `profiles.questions_bank_seen_at` drives the low-clutter **New (N)** chip on Question Bank.

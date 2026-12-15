@@ -1,4 +1,4 @@
-import { collectQuestionBank } from "../lib/questions/collectQuestionBank";
+import { collectShippableQuestionBank } from "../lib/questions/collectQuestionBank";
 import { validateQuestionBank } from "../lib/questions/validatePracticeQuestion";
 import { runGeneratorSelfTests } from "../data/questions/year9/maths/generators/runGeneratorSelfTests";
 
@@ -9,7 +9,8 @@ if (generatorErrors.length > 0) {
   process.exit(1);
 }
 
-const issues = validateQuestionBank(collectQuestionBank());
+const bank = collectShippableQuestionBank();
+const issues = validateQuestionBank(bank);
 
 if (issues.length > 0) {
   console.error(`Question validation failed (${issues.length} issue(s)):\n`);
@@ -19,4 +20,4 @@ if (issues.length > 0) {
   process.exit(1);
 }
 
-console.log(`OK — ${collectQuestionBank().length} questions passed validation.`);
+console.log(`OK — ${bank.length} questions passed validation.`);

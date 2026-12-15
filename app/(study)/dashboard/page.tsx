@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { PracticeHubClient } from "@/components/dashboard/PracticeHubClient";
-import { fetchPracticeQuestions } from "@/services/questionService";
+import { fetchPracticeQuestions } from "@/services/questionService.server";
 import { fetchUserStats } from "@/services/userService.server";
 
 export default async function DashboardPage() {

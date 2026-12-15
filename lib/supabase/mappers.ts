@@ -4,6 +4,9 @@ import type {
   ExamBoard,
   FlashcardReview,
   ForestTree,
+  PracticeQuestion,
+  PracticeQuestionStatus,
+  SubjectCode,
   TaskItem,
   UserStats,
   YearGroup,
@@ -30,6 +33,8 @@ export type ProfileRow = {
   forest_trees_count: number;
   subscription_tier: string;
   data_seeded?: boolean;
+  is_content_admin?: boolean;
+  questions_bank_seen_at?: string | null;
 };
 
 export function profileRowToUserStats(row: ProfileRow): UserStats {
@@ -245,5 +250,52 @@ export function academicPlanRowToDomain(
     examBoard: row.exam_board as ExamBoard,
     termGoals: (row.term_goals ?? []) as AcademicYearPlan["termGoals"],
     milestones: (row.milestones ?? []) as AcademicYearPlan["milestones"],
+  };
+}
+
+export type PracticeQuestionRow = {
+  id: string;
+  status: string;
+  year_group: string;
+  subject: string;
+  exam_board: string;
+  topic_code: string;
+  payload: PracticeQuestion;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  reviewed_at: string | null;
+};
+
+export function practiceQuestionRowToDomain(row: PracticeQuestionRow): PracticeQuestion {
+  const payload = row.payload as PracticeQuestion;
+  return {
+    ...payload,
+    id: row.id,
+    yearGroup: row.year_group as YearGroup,
+    examBoard: row.exam_board as ExamBoard,
+    subject: row.subject as SubjectCode,
+    topicCode: row.topic_code,
+    status: row.status as PracticeQuestionStatus,
+  };
+}
+
+export function practiceQuestionToRow(
+  question: PracticeQuestion,
+  createdBy?: string,
+): Omit<PracticeQuestionRow, "created_at" | "updated_at" | "reviewed_at"> & {
+  reviewed_at?: string | null;
+} {
+  return {
+    id: question.id,
+    status: question.status ?? "draft",
+    year_group: question.yearGroup,
+    subject: question.subject,
+    exam_board: question.examBoard,
+    topic_code: question.topicCode,
+    payload: question,
+    created_by: createdBy ?? null,
+    reviewed_at:
+      question.status === "reviewed" ? new Date().toISOString() : null,
   };
 }

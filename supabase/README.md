@@ -25,6 +25,15 @@ Uses the dev cookie gate instead of Supabase Auth.
 3. Add redirect URL: `http://localhost:3000/auth/callback` (and production URL).
 4. Run SQL in `migrations/001_initial_schema.sql` via the SQL editor or Supabase CLI.
 5. If you already ran `001` before grants were added, also run `migrations/002_api_grants_and_profile_backfill.sql`.
+6. Run `migrations/003_practice_questions.sql` for the live question bank + admin flags.
+7. If seed fails with **permission denied for table practice_questions**, run `migrations/004_practice_questions_service_role_grant.sql`.
+
+### Question bank (Postgres)
+
+1. After `003`, set `profiles.is_content_admin = true` for your user.
+2. Seed from the repo bank: `npm run seed:questions` (needs `SUPABASE_SERVICE_ROLE_KEY`).
+3. Upload more via **`/admin/questions`** (JSON array → draft → Publish).
+4. Students see **reviewed** items only; **New (N)** on Question Bank when you publish after their last visit.
 
 ## Auth flow
 

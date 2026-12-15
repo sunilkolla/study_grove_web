@@ -1,37 +1,34 @@
 import { mockQuestions } from "@/data/mockQuestions";
-import type { ExamBoard, PracticeQuestion, SubjectCode, YearGroup } from "@/types";
+import { filterShippableQuestions } from "@/lib/questions/shippableQuestions";
+import type { ExamBoard, PracticeQuestion, YearGroup } from "@/types";
+import { loadReviewedQuestionsFromDb } from "./questionPersistence";
+import {
+  applyQuestionFilters,
+  type QuestionFilters,
+} from "./questionFilterLogic";
 
-const MIN_BOARD_MATCH = 3;
+export type { QuestionFilters };
 
-export type QuestionFilters = {
-  yearGroup?: YearGroup;
-  subject?: SubjectCode | "ALL";
-  examBoard?: ExamBoard;
-};
-
-function practiceYearForGroup(yearGroup: YearGroup): YearGroup {
-  return yearGroup === "Year 8" ? "Year 9" : yearGroup;
+async function loadQuestionPool(): Promise<PracticeQuestion[]> {
+  const fromDb = await loadReviewedQuestionsFromDb();
+  if (fromDb !== null && fromDb.length > 0) {
+    return fromDb;
+  }
+  return filterShippableQuestions(mockQuestions);
 }
 
 export async function fetchPracticeQuestions(
   filters: QuestionFilters = {},
 ): Promise<PracticeQuestion[]> {
-  const { yearGroup, subject, examBoard } = filters;
-  const practiceYear = yearGroup ? practiceYearForGroup(yearGroup) : undefined;
-  const byYearAndSubject = mockQuestions.filter((q) => {
-    if (practiceYear && q.yearGroup !== practiceYear) return false;
-    if (subject && subject !== "ALL" && q.subject !== subject) return false;
-    return true;
-  });
-  if (!examBoard) return byYearAndSubject;
-  const byBoard = byYearAndSubject.filter((q) => q.examBoard === examBoard);
-  return byBoard.length >= MIN_BOARD_MATCH ? byBoard : byYearAndSubject;
+  const pool = await loadQuestionPool();
+  return applyQuestionFilters(pool, filters);
 }
 
 export async function fetchQuestionById(
   id: string,
 ): Promise<PracticeQuestion | undefined> {
-  return mockQuestions.find((q) => q.id === id);
+  const pool = await loadQuestionPool();
+  return pool.find((q) => q.id === id);
 }
 
 export async function fetchDailyQuizSet(

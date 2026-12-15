@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "validate:questions": "tsx scripts/validate-questions.ts",
+    "seed:questions": "tsx --env-file=.env.local scripts/seed-practice-questions.ts",
     "build": "npm run validate:questions && next build",
     "start": "next start",
     "lint": "eslint"

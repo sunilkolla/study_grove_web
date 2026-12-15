@@ -27,6 +27,7 @@ import {
   fetchTasks,
   toggleTaskCompletion,
 } from "@/services/taskService";
+import { fetchNewQuestionsSummary } from "@/services/questionBankActivityService";
 import {
   awardTaskCompletionXp,
   fetchUserStats,
@@ -60,6 +61,7 @@ export function AppShellClient({ children }: AppShellClientProps) {
   const [focusToast, setFocusToast] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [dockOpen, setDockOpen] = useState(false);
+  const [newQuestionsCount, setNewQuestionsCount] = useState(0);
   const focusToastTimerRef = useRef<number | null>(null);
   const pendingFocusSubjectRef = useRef<SubjectCode | null>(null);
   const pendingFocusModeRef = useRef<FocusMode | null>(null);
@@ -67,13 +69,18 @@ export function AppShellClient({ children }: AppShellClientProps) {
   const pathname = usePathname();
 
   const loadShellData = useCallback(async () => {
-    const [user, trees] = await Promise.all([
-      fetchUserStats(),
+    const user = await fetchUserStats();
+    const [trees, newSummary] = await Promise.all([
       fetchForestTrees(),
+      fetchNewQuestionsSummary({
+        yearGroup: user.yearGroup,
+        examBoard: user.examBoard ?? "AQA",
+      }),
     ]);
     setDockStats(user);
     setHeaderStats(toShellStats(user));
     setForestTrees(trees);
+    setNewQuestionsCount(newSummary.total);
   }, []);
 
   useEffect(() => {
@@ -258,6 +265,7 @@ export function AppShellClient({ children }: AppShellClientProps) {
       <SidebarNav
         forestTreesCount={headerStats.forestTreesCount}
         examBoard={headerStats.examBoard}
+        newQuestionsCount={newQuestionsCount}
         onOpenGrove={() => setGroveModalOpen(true)}
       />
 
@@ -266,12 +274,14 @@ export function AppShellClient({ children }: AppShellClientProps) {
         onClose={() => setNavOpen(false)}
         forestTreesCount={headerStats.forestTreesCount}
         examBoard={headerStats.examBoard}
+        newQuestionsCount={newQuestionsCount}
         onOpenGrove={() => setGroveModalOpen(true)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopHeader
           stats={headerStats}
+          newQuestionsCount={newQuestionsCount}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           focusTimerLabel={focusIsLive ? focusTimer.formattedTime : null}

@@ -13,6 +13,7 @@ const STUDY_PATHS = [
   "/quizzes",
   "/profile",
   "/settings",
+  "/admin",
 ];
 
 function hasDevAuth(request: NextRequest): boolean {
@@ -75,6 +76,7 @@ export const config = {
     "/quizzes/:path*",
     "/profile/:path*",
     "/settings/:path*",
+    "/admin/:path*",
     "/auth/login",
     "/auth/signup",
     "/auth/callback",

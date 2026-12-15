@@ -31,6 +31,7 @@ data/questions/
 2. Set `subskillId`, `distractorRationale`, `diagramParams` where needed.
 3. Run `npm run validate:questions`.
 4. Peer review → set `status: "reviewed"`.
+5. **Production:** `npm run seed:questions` or upload JSON at **`/admin/questions`** (content admin). The live app reads **`practice_questions`** in Supabase; TS files stay the source for CI and bulk seed.
 
 ## Generated / draft content
 

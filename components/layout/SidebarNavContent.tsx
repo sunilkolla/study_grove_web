@@ -49,6 +49,7 @@ const COURSE_SUBJECTS = [
 export type SidebarNavContentProps = {
   forestTreesCount: number;
   examBoard: ExamBoard;
+  newQuestionsCount?: number;
   onOpenGrove?: () => void;
   onNavigate?: () => void;
 };
@@ -61,6 +62,7 @@ function isActive(pathname: string, href: string) {
 export function SidebarNavContent({
   forestTreesCount,
   examBoard,
+  newQuestionsCount = 0,
   onOpenGrove,
   onNavigate,
 }: SidebarNavContentProps) {
@@ -104,10 +106,16 @@ export function SidebarNavContent({
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = isActive(pathname, item.href);
+          const href =
+            item.href === "/quizzes" && newQuestionsCount > 0
+              ? "/quizzes?new=1"
+              : item.href;
+          const showNewDot =
+            item.href === "/quizzes" && newQuestionsCount > 0;
           return (
             <Link
               key={item.href}
-              href={item.href}
+              href={href}
               onClick={() => onNavigate?.()}
               className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold transition-all ${
                 active
@@ -124,6 +132,12 @@ export function SidebarNavContent({
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
+                {showNewDot && (
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full bg-amber-500"
+                    aria-label="New questions available"
+                  />
+                )}
               </span>
               {item.badge && (
                 <span

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "chem-upload-example-1",
+    "subject": "CHEMISTRY",
+    "subjectName": "Chemistry",
+    "examBoard": "AQA",
+    "topicCode": "CHE-AQA-1.5",
+    "topicName": "Particles",
+    "questionText": "Which state of matter has a fixed volume but no fixed shape?",
+    "options": ["Solid", "Liquid", "Gas", "Plasma"],
+    "correctAnswerIndex": 1,
+    "explanation": "Liquids take the shape of their container but their volume stays constant.",
+    "yearGroup": "Year 9",
+    "difficulty": "Foundation",
+    "xpReward": 15,
+    "subskillId": "CHE.1.5.states",
+    "status": "draft",
+    "distractorRationale": [
+      "Solids have fixed shape and volume.",
+      "Correct.",
+      "Gases have neither fixed shape nor volume.",
+      "Plasma is not a GCSE focus state here."
+    ]
+  }
+]

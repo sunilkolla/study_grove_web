@@ -19,6 +19,7 @@ import type { ShellUserStats } from "@/types";
 
 type TopHeaderProps = {
   stats: ShellUserStats;
+  newQuestionsCount?: number;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   focusTimerLabel?: string | null;
@@ -30,6 +31,7 @@ type TopHeaderProps = {
 
 export function TopHeader({
   stats,
+  newQuestionsCount = 0,
   searchQuery,
   onSearchChange,
   focusTimerLabel,
@@ -169,7 +171,9 @@ export function TopHeader({
           aria-label="Notifications"
         >
           <Bell className="h-4 w-4" />
-          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#1a2437]" />
+          {newQuestionsCount > 0 && (
+            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#1a2437]" />
+          )}
         </button>
 
         {showNotifications && (
@@ -177,7 +181,17 @@ export function TopHeader({
             <p className="font-semibold text-slate-800 dark:text-[#f4f7fb]">
               Activity &amp; alerts
             </p>
-            <p className="mt-1 text-slate-500 dark:text-[#a0b9d9]">
+            {newQuestionsCount > 0 && (
+              <Link
+                href="/quizzes?new=1"
+                onClick={() => setShowNotifications(false)}
+                className="mt-2 block rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 font-semibold text-emerald-900 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+              >
+                {newQuestionsCount} new practice question
+                {newQuestionsCount === 1 ? "" : "s"} — open Question Bank
+              </Link>
+            )}
+            <p className="mt-2 text-slate-500 dark:text-[#a0b9d9]">
               Complete a Pomodoro to grow a Sapling and earn focus XP.
             </p>
           </div>

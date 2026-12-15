@@ -37,8 +37,13 @@ export function QuizTopicCardGrid({
           <p className="mt-1 line-clamp-3 flex-1 text-sm text-slate-600 dark:text-[#a0b9d9]">
             {topic.description}
           </p>
-          <p className="mt-2 text-xs font-semibold text-slate-500 dark:text-[#8fa8c9]">
-            {topic.questionCount} practice questions
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500 dark:text-[#8fa8c9]">
+            <span>{topic.questionCount} practice questions</span>
+            {topic.newCount != null && topic.newCount > 0 && (
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                New
+              </span>
+            )}
           </p>
           <Link
             href={topic.practiceHref}

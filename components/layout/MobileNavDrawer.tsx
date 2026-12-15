@@ -11,6 +11,7 @@ type MobileNavDrawerProps = SidebarNavContentProps & {
   onClose: () => void;
   forestTreesCount: number;
   examBoard: ExamBoard;
+  newQuestionsCount?: number;
 };
 
 export function MobileNavDrawer({
@@ -18,6 +19,7 @@ export function MobileNavDrawer({
   onClose,
   forestTreesCount,
   examBoard,
+  newQuestionsCount,
   onOpenGrove,
 }: MobileNavDrawerProps) {
   useBodyScrollLock(open);
@@ -60,6 +62,7 @@ export function MobileNavDrawer({
           <SidebarNavContent
             forestTreesCount={forestTreesCount}
             examBoard={examBoard}
+            newQuestionsCount={newQuestionsCount}
             onOpenGrove={onOpenGrove}
             onNavigate={onClose}
           />

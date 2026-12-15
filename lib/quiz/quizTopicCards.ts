@@ -18,6 +18,7 @@ export type QuizTopicCardModel = {
   title: string;
   description: string;
   questionCount: number;
+  newCount?: number;
   practiceHref: string;
   subjectLabel?: string;
 };
@@ -35,19 +36,36 @@ export function countQuestionsForMainTopic(
   );
 }
 
+function newCountInPool(
+  pool: PracticeQuestion[],
+  newQuestionIds?: Set<string>,
+): number | undefined {
+  if (!newQuestionIds?.size) return undefined;
+  const n = pool.filter((q) => newQuestionIds.has(q.id)).length;
+  return n > 0 ? n : undefined;
+}
+
 export function buildTopicCardsForSubject(
   subject: SubjectCode,
   questions: PracticeQuestion[],
   yearGroup: YearGroup,
+  newQuestionIds?: Set<string>,
 ): QuizTopicCardModel[] {
   if (subject === "MATHS" && (yearGroup === "Year 9" || yearGroup === "Year 8")) {
-    return YEAR9_MATHS_TOPICS.map((t) => ({
-      id: t.key,
-      title: t.title,
-      description: t.description,
-      questionCount: t.questions.length,
-      practiceHref: `/quizzes/maths/${t.key}`,
-    }));
+    return YEAR9_MATHS_TOPICS.map((t) => {
+      const pool = questions.filter(
+        (q) => q.subject === "MATHS" && t.questions.some((tq) => tq.id === q.id),
+      );
+      const count = pool.length > 0 ? pool.length : t.questions.length;
+      return {
+        id: t.key,
+        title: t.title,
+        description: t.description,
+        questionCount: count,
+        newCount: newCountInPool(pool.length ? pool : t.questions, newQuestionIds),
+        practiceHref: `/quizzes/maths/${t.key}`,
+      };
+    }).filter((c) => c.questionCount > 0);
   }
 
   const syllabusCode = syllabusCodeForSubject(subject);
@@ -79,6 +97,7 @@ export function buildTopicCardsForSubject(
       title: main.title,
       description: blurb,
       questionCount: pool.length,
+      newCount: newCountInPool(pool, newQuestionIds),
       practiceHref: `/quizzes/topic/${subject}/${main.id}`,
     });
   }
@@ -91,6 +110,7 @@ export function buildTopicCardsForSubject(
         title: subjectFilterLabel(subject),
         description: `All available ${subjectFilterLabel(subject)} practice questions.`,
         questionCount: pool.length,
+        newCount: newCountInPool(pool, newQuestionIds),
         practiceHref: `/quizzes/topic/${subject}/_all`,
       });
     }
@@ -102,10 +122,11 @@ export function buildTopicCardsForSubject(
 export function buildTopicCardsForAll(
   questions: PracticeQuestion[],
   yearGroup: YearGroup,
+  newQuestionIds?: Set<string>,
 ): QuizTopicCardModel[] {
   const subjects = QUIZ_SUBJECT_FILTERS.filter((f): f is SubjectCode => f !== "ALL");
   return subjects.flatMap((subject) =>
-    buildTopicCardsForSubject(subject, questions, yearGroup).map((card) => ({
+    buildTopicCardsForSubject(subject, questions, yearGroup, newQuestionIds).map((card) => ({
       ...card,
       subjectLabel: subjectFilterLabel(subject),
     })),
