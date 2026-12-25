@@ -171,10 +171,10 @@ export function ProfileSettingsClient({
           </span>
         )}
         <Link
-          href="/dashboard"
+          href="/focus"
           className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-[#a0b9d9] dark:hover:text-white"
         >
-          Back to Practice Hub
+          Back to Deep Focus
         </Link>
       </div>
       </div>

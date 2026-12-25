@@ -7,7 +7,7 @@ export default function LoginPage() {
   return (
     <AuthLayout
       title="Welcome back"
-      subtitle="Log in to open your Practice Hub and revision dock."
+      subtitle="Log in to open Deep Focus and your study workspace."
       footer={
         <>
           By continuing you agree to our terms.{" "}

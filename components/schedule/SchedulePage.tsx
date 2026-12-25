@@ -161,7 +161,7 @@ export function SchedulePage({
 
   const handlePracticeNav = (subtopicId: string) => {
     requestPracticeForSubtopic(subtopicId);
-    router.push("/dashboard#practice-quiz");
+    router.push("/quizzes");
   };
 
   const handlePin = (subtopicId: string) => {

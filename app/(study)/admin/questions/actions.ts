@@ -51,7 +51,7 @@ export async function importQuestionsDraft(
     }
     revalidatePath("/admin/questions");
     revalidatePath("/quizzes");
-    revalidatePath("/dashboard");
+    revalidatePath("/quizzes");
     return { ok: true };
   } catch (e) {
     return {
@@ -92,7 +92,7 @@ export async function publishQuestion(id: string): Promise<AdminActionResult> {
     }
     revalidatePath("/admin/questions");
     revalidatePath("/quizzes");
-    revalidatePath("/dashboard");
+    revalidatePath("/quizzes");
     return { ok: true };
   } catch (e) {
     return {

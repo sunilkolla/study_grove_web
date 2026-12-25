@@ -7,7 +7,6 @@ import {
   Calendar,
   HelpCircle,
   Layers,
-  LayoutDashboard,
   Network,
   Settings,
   Timer,
@@ -18,6 +17,10 @@ import { SignOutButton } from "@/components/auth/SignOutButton";
 import { SubjectIcon } from "@/components/common/SubjectIcon";
 import { ThemeSwitcher } from "@/components/common/ThemeSwitcher";
 import { examBoardSidebarLabel } from "@/lib/examBoards";
+import {
+  QUIZ_SUBJECT_FILTERS,
+  type SubjectFilter,
+} from "@/lib/quiz/subjectFilters";
 import type { ExamBoard, StudyNavHref } from "@/types/index";
 
 type NavItem = {
@@ -28,7 +31,6 @@ type NavItem = {
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Practice Hub", icon: LayoutDashboard },
   { href: "/focus", label: "Deep Focus", icon: Timer, badge: "Pomodoro" },
   { href: "/schedule", label: "Schedule", icon: Calendar },
   { href: "/mindmaps", label: "Mind Maps", icon: Network },
@@ -55,8 +57,14 @@ export type SidebarNavContentProps = {
 };
 
 function isActive(pathname: string, href: string) {
-  if (href === "/dashboard") return pathname === "/dashboard";
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function courseQuizzesHref(subjectCode: string): string {
+  if (QUIZ_SUBJECT_FILTERS.includes(subjectCode as SubjectFilter)) {
+    return `/quizzes?subject=${subjectCode}`;
+  }
+  return "/quizzes";
 }
 
 export function SidebarNavContent({
@@ -165,9 +173,9 @@ export function SidebarNavContent({
             {COURSE_SUBJECTS.map((subj) => (
               <Link
                 key={subj.code}
-                href="/dashboard"
+                href={courseQuizzesHref(subj.code)}
                 onClick={() => onNavigate?.()}
-                title={`Practice ${subj.label}`}
+                title={`Open ${subj.label} in Question Bank`}
                 className="group flex cursor-pointer flex-col items-center justify-center rounded-lg p-1 shadow-sm transition-transform hover:scale-105 hover:bg-white dark:hover:bg-[#273853]"
               >
                 <SubjectIcon subject={subj.code} size="sm" />

@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 import { markDevGateAuthenticated } from "@/lib/auth/devGate";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isMockAuthEnabled, isSupabaseConfigured } from "@/lib/supabase/env";
+import { STUDY_HOME_PATH } from "@/lib/studyHome";
 import { ensureUserDataSeeded } from "@/services/userBootstrap";
 
 export function LoginForm() {
@@ -21,7 +22,7 @@ export function LoginForm() {
 
   const redirectAfterAuth = () => {
     const next = searchParams.get("next");
-    const dest = next && next.startsWith("/") ? next : "/dashboard";
+    const dest = next && next.startsWith("/") ? next : STUDY_HOME_PATH;
     router.push(dest);
     router.refresh();
   };
@@ -62,7 +63,7 @@ export function LoginForm() {
       return;
     }
     const supabase = createSupabaseBrowserClient();
-    const next = searchParams.get("next") ?? "/dashboard";
+    const next = searchParams.get("next") ?? STUDY_HOME_PATH;
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",

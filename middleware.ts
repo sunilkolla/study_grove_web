@@ -3,9 +3,9 @@ import type { NextRequest } from "next/server";
 import { DEV_AUTH_COOKIE } from "@/lib/auth/devGate";
 import { isMockAuthEnabled, isSupabaseConfigured } from "@/lib/supabase/env";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
+import { STUDY_HOME_PATH } from "@/lib/studyHome";
 
 const STUDY_PATHS = [
-  "/dashboard",
   "/focus",
   "/schedule",
   "/mindmaps",
@@ -32,6 +32,11 @@ function isAuthPath(pathname: string): boolean {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
+    return NextResponse.redirect(new URL(STUDY_HOME_PATH, request.url));
+  }
+
   const useSupabase =
     isSupabaseConfigured() && !isMockAuthEnabled();
 
@@ -57,7 +62,7 @@ export async function middleware(request: NextRequest) {
     const dest =
       next && next.startsWith("/") && !next.startsWith("//")
         ? next
-        : "/dashboard";
+        : STUDY_HOME_PATH;
     return NextResponse.redirect(new URL(dest, request.url));
   }
 

@@ -47,10 +47,10 @@ export function RevisionTaskRow({
     }
     if (item.kind === "practice" && item.topicNodeId) {
       requestPracticeForSubtopic(item.topicNodeId);
-      router.push("/dashboard#practice-quiz");
+      router.push("/quizzes");
       return;
     }
-    router.push("/dashboard#practice-quiz");
+    router.push("/quizzes");
   };
 
   return (

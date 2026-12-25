@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 import { markDevGateAuthenticated } from "@/lib/auth/devGate";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isMockAuthEnabled, isSupabaseConfigured } from "@/lib/supabase/env";
+import { STUDY_HOME_PATH } from "@/lib/studyHome";
 import { ensureUserDataSeeded } from "@/services/userBootstrap";
 import type { ExamBoard, YearGroup } from "@/types";
 
@@ -35,7 +36,7 @@ export function SignupForm() {
     try {
       if (!useSupabase) {
         markDevGateAuthenticated();
-        router.push("/dashboard");
+        router.push(STUDY_HOME_PATH);
         router.refresh();
         return;
       }
@@ -59,7 +60,7 @@ export function SignupForm() {
         await ensureUserDataSeeded(supabase, data.user.id, data.user);
       }
       if (data.session) {
-        router.push("/dashboard");
+        router.push(STUDY_HOME_PATH);
         router.refresh();
       } else {
         setError(
@@ -75,14 +76,14 @@ export function SignupForm() {
     setError(null);
     if (!useSupabase) {
       markDevGateAuthenticated();
-      router.push("/dashboard");
+      router.push(STUDY_HOME_PATH);
       return;
     }
     const supabase = createSupabaseBrowserClient();
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(STUDY_HOME_PATH)}`,
       },
     });
     if (oauthError) setError(oauthError.message);

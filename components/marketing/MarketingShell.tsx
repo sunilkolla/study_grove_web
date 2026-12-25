@@ -35,7 +35,7 @@ function MarketingAuthLinks({
           </span>
         )}
         <Link
-          href="/dashboard"
+          href="/focus"
           onClick={onNavigate}
           className={dashClass}
         >

@@ -316,7 +316,6 @@ export interface User {
 
 // —— App routing ——
 export const STUDY_NAV_ROUTES = [
-  "/dashboard",
   "/focus",
   "/schedule",
   "/mindmaps",
