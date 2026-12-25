@@ -19,6 +19,8 @@ export function MobileNavDrawer({
   onClose,
   forestTreesCount,
   examBoard,
+  studentName,
+  dailyStreak,
   newQuestionsCount,
   onOpenGrove,
 }: MobileNavDrawerProps) {
@@ -62,6 +64,8 @@ export function MobileNavDrawer({
           <SidebarNavContent
             forestTreesCount={forestTreesCount}
             examBoard={examBoard}
+            studentName={studentName}
+            dailyStreak={dailyStreak}
             newQuestionsCount={newQuestionsCount}
             onOpenGrove={onOpenGrove}
             onNavigate={onClose}
