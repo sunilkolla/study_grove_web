@@ -222,7 +222,11 @@ export function AppShellClient({ children }: AppShellClientProps) {
   }
 
   if (immersiveFocus) {
-    return <div className="min-h-screen bg-[#f8f5ef]">{children}</div>;
+    return (
+      <div className="min-h-screen bg-[#f8f5ef] transition-colors duration-200 dark:bg-[#141c2b]">
+        {children}
+      </div>
+    );
   }
 
   return (
@@ -230,6 +234,8 @@ export function AppShellClient({ children }: AppShellClientProps) {
       <SidebarNav
         forestTreesCount={headerStats.forestTreesCount}
         examBoard={headerStats.examBoard}
+        studentName={dockStats.name}
+        dailyStreak={dockStats.dailyStreak}
         newQuestionsCount={newQuestionsCount}
         onOpenGrove={() => setGroveModalOpen(true)}
       />
@@ -239,6 +245,8 @@ export function AppShellClient({ children }: AppShellClientProps) {
         onClose={() => setNavOpen(false)}
         forestTreesCount={headerStats.forestTreesCount}
         examBoard={headerStats.examBoard}
+        studentName={dockStats.name}
+        dailyStreak={dockStats.dailyStreak}
         newQuestionsCount={newQuestionsCount}
         onOpenGrove={() => setGroveModalOpen(true)}
       />

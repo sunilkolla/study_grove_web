@@ -31,9 +31,13 @@ export function loadMeditativePrefs(): MeditativePrefs {
   }
 }
 
+export const MEDITATIVE_PREFS_CHANGED = "studygrove_meditative_prefs_changed";
+
 export function saveMeditativePrefs(prefs: MeditativePrefs): void {
+  if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    window.dispatchEvent(new Event(MEDITATIVE_PREFS_CHANGED));
   } catch {
     /* ignore */
   }

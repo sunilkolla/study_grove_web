@@ -15,7 +15,7 @@ export default function FocusCorridorLayout({
 }) {
   return (
     <div
-      className={`meditative-focus light ${fraunces.variable}`}
+      className={`meditative-focus ${fraunces.variable}`}
       style={
         {
           ["--font-display" as string]: "var(--font-fraunces), Georgia, serif",

@@ -6,6 +6,8 @@ import { SidebarNavContent } from "./SidebarNavContent";
 type SidebarNavProps = {
   forestTreesCount: number;
   examBoard: ExamBoard;
+  studentName: string;
+  dailyStreak: number;
   newQuestionsCount?: number;
   onOpenGrove?: () => void;
 };
@@ -13,6 +15,8 @@ type SidebarNavProps = {
 export function SidebarNav({
   forestTreesCount,
   examBoard,
+  studentName,
+  dailyStreak,
   newQuestionsCount,
   onOpenGrove,
 }: SidebarNavProps) {
@@ -25,6 +29,8 @@ export function SidebarNav({
       <SidebarNavContent
         forestTreesCount={forestTreesCount}
         examBoard={examBoard}
+        studentName={studentName}
+        dailyStreak={dailyStreak}
         newQuestionsCount={newQuestionsCount}
         onOpenGrove={onOpenGrove}
       />

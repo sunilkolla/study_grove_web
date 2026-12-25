@@ -11,8 +11,8 @@ import {
   Settings,
   Timer,
   TreePine,
-  UserRound,
 } from "lucide-react";
+import { SidebarCompanionProfileLink } from "@/components/layout/SidebarCompanionProfileLink";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { SubjectIcon } from "@/components/common/SubjectIcon";
 import { ThemeSwitcher } from "@/components/common/ThemeSwitcher";
@@ -51,6 +51,8 @@ const COURSE_SUBJECTS = [
 export type SidebarNavContentProps = {
   forestTreesCount: number;
   examBoard: ExamBoard;
+  studentName: string;
+  dailyStreak: number;
   newQuestionsCount?: number;
   onOpenGrove?: () => void;
   onNavigate?: () => void;
@@ -70,6 +72,8 @@ function courseQuizzesHref(subjectCode: string): string {
 export function SidebarNavContent({
   forestTreesCount,
   examBoard,
+  studentName,
+  dailyStreak,
   newQuestionsCount = 0,
   onOpenGrove,
   onNavigate,
@@ -189,68 +193,14 @@ export function SidebarNavContent({
       </nav>
 
       <div className="mt-auto shrink-0 space-y-2.5 border-t border-[#e8edf6] bg-[#f4f7fb]/60 p-3 dark:border-[#2e4a73]/60 dark:bg-[#1a2437]/90">
-        <button
-          type="button"
-          onClick={() => {
-            onOpenGrove?.();
-            onNavigate?.();
-          }}
-          className="group w-full cursor-pointer rounded-xl border border-emerald-700/40 bg-gradient-to-br from-emerald-900/90 to-[#142823] p-3 text-left text-white shadow-sm transition-all hover:border-emerald-400/60"
-        >
-          <div className="mb-1.5 flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-200">
-              <TreePine className="h-4 w-4 text-emerald-400" />
-              <span>My Study Grove</span>
-            </div>
-            <span className="rounded-full border border-emerald-400/30 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-              {forestTreesCount} Trees
-            </span>
-          </div>
-          <div className="mt-1 flex items-center justify-between text-[11px] text-emerald-100/80">
-            <div className="flex items-center -space-x-1.5" aria-hidden>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-xs ring-2 ring-emerald-900">
-                🌳
-              </span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600 text-xs ring-2 ring-emerald-900">
-                🌲
-              </span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-600 text-xs ring-2 ring-emerald-900">
-                🍃
-              </span>
-            </div>
-            <span className="flex items-center text-[10px] font-semibold text-emerald-300 transition-transform group-hover:translate-x-0.5">
-              View Forest →
-            </span>
-          </div>
-        </button>
+        <SidebarCompanionProfileLink
+          studentName={studentName}
+          dailyStreak={dailyStreak}
+          onNavigate={onNavigate}
+        />
+
 
         <ThemeSwitcher variant="segmented" />
-
-        <Link
-          href="/profile"
-          onClick={() => onNavigate?.()}
-          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
-            pathname === "/profile"
-              ? "bg-[#e8edf6] font-semibold text-[#273853] dark:bg-[#273853] dark:text-[#f4f7fb]"
-              : "text-[#6d94c3] hover:bg-white hover:text-[#1a2437] dark:text-[#a0b9d9] dark:hover:bg-[#273853] dark:hover:text-white"
-          }`}
-        >
-          <UserRound className="h-4 w-4 text-[#6d94c3] dark:text-[#a0b9d9]" />
-          <span>Edit profile</span>
-        </Link>
-
-        <Link
-          href="/settings"
-          onClick={() => onNavigate?.()}
-          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
-            pathname === "/settings"
-              ? "bg-[#e8edf6] font-semibold text-[#273853] dark:bg-[#273853] dark:text-[#f4f7fb]"
-              : "text-[#6d94c3] hover:bg-white hover:text-[#1a2437] dark:text-[#a0b9d9] dark:hover:bg-[#273853] dark:hover:text-white"
-          }`}
-        >
-          <Settings className="h-4 w-4 text-[#6d94c3] dark:text-[#a0b9d9]" />
-          <span>Settings &amp; Syllabus</span>
-        </Link>
 
         <SignOutButton className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#6d94c3] transition-colors hover:bg-white hover:text-rose-700 dark:text-[#a0b9d9] dark:hover:bg-[#273853] dark:hover:text-rose-300" />
       </div>

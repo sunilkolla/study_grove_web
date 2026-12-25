@@ -84,47 +84,6 @@ export function TopHeader({
       </div>
 
       <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2 lg:gap-3">
-        <div
-          className="hidden items-center rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 md:flex dark:border-[#2e4a73] dark:bg-[#273853]"
-          title="Year group — edit in profile"
-        >
-          <span className="text-[11px] font-bold text-[#1E293B] dark:text-[#f4f7fb]">
-            {stats.yearGroup}
-          </span>
-        </div>
-
-        <div
-          className="hidden items-center gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50 px-2.5 py-1.5 sm:flex dark:border-amber-700/50 dark:bg-amber-950/40"
-          title="Daily study streak"
-        >
-          <Flame className="h-4 w-4 fill-amber-500 text-amber-500" />
-          <span className="text-xs font-bold tabular-nums text-amber-950 dark:text-amber-100">
-            {stats.dailyStreak}
-          </span>
-          <span className="hidden text-[11px] font-medium text-amber-800 dark:text-amber-300 lg:inline">
-            Day Streak
-          </span>
-        </div>
-
-        <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 lg:flex dark:border-[#2e4a73] dark:bg-[#273853]">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#1E293B] text-white dark:bg-[#395e90]">
-            <Award className="h-3.5 w-3.5 text-amber-300" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-800 dark:text-[#f4f7fb]">
-              <span>Lvl {stats.level}</span>
-              <span className="font-mono text-slate-500 dark:text-[#a0b9d9]">
-                {stats.totalXP.toLocaleString()} XP
-              </span>
-            </div>
-            <div className="mt-0.5 h-1.5 w-24 overflow-hidden rounded-full bg-slate-200 dark:bg-[#1a2437]">
-              <div
-                className="h-full rounded-full bg-[#10B981] transition-all"
-                style={{ width: `${levelProgress}%` }}
-              />
-            </div>
-          </div>
-        </div>
 
         <ThemeSwitcher variant="compact" className="!text-slate-600" />
 

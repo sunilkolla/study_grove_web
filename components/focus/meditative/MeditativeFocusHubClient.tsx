@@ -217,7 +217,7 @@ export function MeditativeFocusHubClient({
   };
 
   return (
-    <div className="-m-4 min-h-[calc(100vh-4rem)] bg-[#f8f5ef] p-4 sm:-m-5 sm:p-5 xl:-m-6 xl:p-6">
+    <div className="-m-4 min-h-[calc(100vh-4rem)] bg-[#f8f5ef] p-4 transition-colors duration-200 dark:bg-[#141c2b] sm:-m-5 sm:p-5 xl:-m-6 xl:p-6">
       <SanctuaryStartClient
         state={uiState}
         onSelectSanctuary={handleSelectSanctuary}

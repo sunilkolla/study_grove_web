@@ -131,7 +131,7 @@ export function MeditativeSessionPageClient({
 
   if (!uiState) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f8f5ef] text-sm text-[#6B6257]">
+      <div className="flex min-h-screen items-center justify-center bg-[#f8f5ef] text-sm text-[#6B6257] transition-colors duration-200 dark:bg-[#141c2b] dark:text-[#a0b9d9]">
         Preparing sanctuary…
       </div>
     );
