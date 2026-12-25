@@ -2,6 +2,10 @@
 
 import { MapPin } from "lucide-react";
 import type { SubjectPin } from "@/lib/topic/subjectPin";
+import {
+  currentStudyHasPin,
+  formatCurrentStudySummary,
+} from "@/lib/topic/currentStudyLabel";
 
 type CurrentlyStudyingBannerProps = {
   subjectLabel: string;
@@ -21,18 +25,20 @@ export function CurrentlyStudyingBanner({
   mainTopicTitle,
   onPinTopic,
 }: CurrentlyStudyingBannerProps) {
-  let summary: string;
-  if (pin?.kind === "mainTopic" && mainTopicTitle) {
-    summary = `${subjectLabel} · ${mainTopicTitle} · all subtopics`;
-  } else if (subtopicCode && subtopicName) {
-    summary = `${subjectLabel} · ${subtopicCode} ${subtopicName}`;
-  } else {
-    summary = `${subjectLabel} · Pin a topic or subtopic`;
-  }
-
-  const hasPin =
-    (pin?.kind === "mainTopic" && Boolean(mainTopicTitle)) ||
-    Boolean(subtopicCode && subtopicName);
+  const summary = formatCurrentStudySummary({
+    subjectLabel,
+    pin,
+    subtopicCode,
+    subtopicName,
+    mainTopicTitle,
+  });
+  const hasPin = currentStudyHasPin({
+    subjectLabel,
+    pin,
+    subtopicCode,
+    subtopicName,
+    mainTopicTitle,
+  });
 
   return (
     <button

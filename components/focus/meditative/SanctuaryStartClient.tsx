@@ -21,6 +21,8 @@ import {
 import { CompanionId, SanctuaryId, SoundscapeId, MeditativeUiState, MeditativeSubjectId } from '@/types/meditative';
 import { CompanionArtwork } from '@/components/meditative/CompanionArtwork';
 import { VisualGroveFooter } from '@/components/meditative/VisualGroveFooter';
+import { CurrentStudyFocusChip } from '@/components/focus/meditative/CurrentStudyFocusChip';
+import type { CurrentStudyLabelInput } from '@/lib/topic/currentStudyLabel';
 
 interface SanctuaryStartClientProps {
   state: MeditativeUiState;
@@ -31,6 +33,8 @@ interface SanctuaryStartClientProps {
   onSelectSound: (sound: SoundscapeId) => void;
   onOpenGrove: () => void;
   onBeginFocus: () => void;
+  currentStudy?: CurrentStudyLabelInput & { disabled?: boolean };
+  onOpenCurrentStudy?: () => void;
 }
 
 export const SanctuaryStartClient: React.FC<SanctuaryStartClientProps> = ({
@@ -42,6 +46,8 @@ export const SanctuaryStartClient: React.FC<SanctuaryStartClientProps> = ({
   onSelectSound,
   onOpenGrove,
   onBeginFocus,
+  currentStudy,
+  onOpenCurrentStudy,
 }) => {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
@@ -119,7 +125,14 @@ export const SanctuaryStartClient: React.FC<SanctuaryStartClientProps> = ({
             <span className="tabular-nums">{state.streakDays} Day Streak</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {currentStudy && onOpenCurrentStudy && (
+              <CurrentStudyFocusChip
+                {...currentStudy}
+                onOpen={onOpenCurrentStudy}
+                disabled={currentStudy.disabled}
+              />
+            )}
             <button
               type="button"
               onClick={() => stepSanctuary(-1)}

@@ -1,3 +1,6 @@
+import type { SyllabusSubjectCode } from "@/data/gcseSyllabus";
+import type { SubjectPin } from "@/lib/topic/subjectPin";
+
 export type SanctuaryId =
   | "sakura-pavilion"
   | "lotus-pond"
@@ -109,6 +112,8 @@ export interface MeditativePrefs {
 
 export interface MeditativeSessionConfig extends MeditativePrefs {
   startedAt: number;
+  syllabusSubject?: SyllabusSubjectCode;
+  studyPin?: SubjectPin;
 }
 
 /** UI state for sanctuary screens (server stats + client prefs + grove). */
