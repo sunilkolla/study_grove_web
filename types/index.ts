@@ -264,9 +264,25 @@ export interface ActiveTopic {
 
 export type GroveBucket = SubjectCode | "CUSTOM";
 
+export type LegacyForestSpecies =
+  | "English Oak"
+  | "Scots Pine"
+  | "Silver Birch"
+  | "Rowan Sapling";
+
+export type BotanicalSpecies =
+  | "Sakura"
+  | "Cedar"
+  | "Lotus"
+  | "Ginkgo"
+  | "Maple"
+  | "Bamboo";
+
+export type ForestSpecies = LegacyForestSpecies | BotanicalSpecies;
+
 export interface ForestTree {
   id: string;
-  species: "English Oak" | "Scots Pine" | "Silver Birch" | "Rowan Sapling";
+  species: ForestSpecies;
   durationMinutes: number;
   completedAt: string;
   xpEarned: number;

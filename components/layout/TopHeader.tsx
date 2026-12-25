@@ -5,7 +5,6 @@ import { useState } from "react";
 import {
   Award,
   Bell,
-  CheckSquare,
   Clock,
   Flame,
   Menu,
@@ -26,7 +25,6 @@ type TopHeaderProps = {
   focusTimerSubject?: string | null;
   onFocusTimerClick?: () => void;
   onOpenNav?: () => void;
-  onOpenDock?: () => void;
 };
 
 export function TopHeader({
@@ -38,7 +36,6 @@ export function TopHeader({
   focusTimerSubject,
   onFocusTimerClick,
   onOpenNav,
-  onOpenDock,
 }: TopHeaderProps) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -87,17 +84,6 @@ export function TopHeader({
       </div>
 
       <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2 lg:gap-3">
-        {onOpenDock && (
-          <button
-            type="button"
-            onClick={onOpenDock}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 xl:hidden dark:border-[#2e4a73] dark:bg-[#273853] dark:text-[#cdd9ea]"
-            aria-label="Open today's targets and tasks"
-          >
-            <CheckSquare className="h-4 w-4 text-[#10B981]" aria-hidden />
-            <span className="hidden sm:inline">Tasks</span>
-          </button>
-        )}
         <div
           className="hidden items-center rounded-lg border border-slate-200 bg-[#F8FAFC] px-2.5 py-1.5 md:flex dark:border-[#2e4a73] dark:bg-[#273853]"
           title="Year group — edit in profile"

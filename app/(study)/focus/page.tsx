@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { FocusHubClient } from "@/components/focus/FocusHubClient";
+import { MeditativeFocusHubClient } from "@/components/focus/meditative/MeditativeFocusHubClient";
 import { fetchForestTrees } from "@/services/groveService.server";
 import { fetchUserStats } from "@/services/userService.server";
 
@@ -10,10 +10,5 @@ export default async function FocusPage() {
     fetchUserStats(),
   ]);
 
-  return (
-    <FocusHubClient
-      trees={trees}
-      forestTreesCount={stats.forestTreesCount}
-    />
-  );
+  return <MeditativeFocusHubClient trees={trees} stats={stats} />;
 }

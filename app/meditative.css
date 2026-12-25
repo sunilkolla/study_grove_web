@@ -1,0 +1,70 @@
+.meditative-focus {
+  --font-display: "Fraunces", Georgia, serif;
+  font-family: var(--font-sans);
+}
+
+.meditative-focus .font-display,
+.meditative-focus h1,
+.meditative-focus h2 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+@keyframes gentle-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.96;
+  }
+}
+
+@keyframes petal-drift {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(28px, 120px, 0) rotate(42deg);
+    opacity: 0;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.meditative-focus .animate-breathe {
+  animation: gentle-breathe 6s ease-in-out infinite;
+}
+
+.meditative-focus .animate-float-slow {
+  animation: float-slow 5s ease-in-out infinite;
+}
+
+.meditative-focus .animate-petal {
+  animation: petal-drift 9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meditative-focus .animate-breathe,
+  .meditative-focus .animate-float-slow,
+  .meditative-focus .animate-petal {
+    animation: none !important;
+  }
+}

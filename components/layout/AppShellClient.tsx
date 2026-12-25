@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   FOCUS_PRESET,
   FOCUS_RESET,
@@ -10,8 +10,11 @@ import {
 } from "@/lib/focusEvents";
 import { subjectCodeToLabel } from "@/lib/studyFocusBridge";
 import type { FocusMode } from "@/lib/focusPreferences";
-import { TASKS_CHANGED, notifyTasksChanged } from "@/lib/scheduleEvents";
-import { SHELL_DATA_CHANGED, notifyShellDataChanged } from "@/lib/shellEvents";
+import {
+  OPEN_GROVE_MODAL,
+  SHELL_DATA_CHANGED,
+  notifyShellDataChanged,
+} from "@/lib/shellEvents";
 import { FloatingFocusBubble } from "@/components/focus/FloatingFocusBubble";
 import { FocusSessionToast } from "@/components/focus/FocusSessionToast";
 import { FocusTimerModal } from "@/components/focus/FocusTimerModal";
@@ -22,26 +25,14 @@ import {
   type FocusDuration,
 } from "@/services/focusService";
 import { fetchForestTrees } from "@/services/groveService";
-import {
-  createTask,
-  fetchTasks,
-  toggleTaskCompletion,
-} from "@/services/taskService";
 import { fetchNewQuestionsSummary } from "@/services/questionBankActivityService";
-import {
-  awardTaskCompletionXp,
-  fetchUserStats,
-  toShellStats,
-} from "@/services/userService";
+import { fetchUserStats, toShellStats } from "@/services/userService";
 import type {
   ForestTree,
   ShellUserStats,
   SubjectCode,
-  TaskItem,
   UserStats,
 } from "@/types";
-import { ContextDock } from "./ContextDock";
-import { ContextDockSheet } from "./ContextDockSheet";
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { SidebarNav } from "./SidebarNav";
 import { TopHeader } from "./TopHeader";
@@ -53,19 +44,16 @@ type AppShellClientProps = {
 export function AppShellClient({ children }: AppShellClientProps) {
   const [headerStats, setHeaderStats] = useState<ShellUserStats | null>(null);
   const [dockStats, setDockStats] = useState<UserStats | null>(null);
-  const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [focusModalOpen, setFocusModalOpen] = useState(false);
   const [groveModalOpen, setGroveModalOpen] = useState(false);
   const [forestTrees, setForestTrees] = useState<ForestTree[]>([]);
   const [focusToast, setFocusToast] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
-  const [dockOpen, setDockOpen] = useState(false);
   const [newQuestionsCount, setNewQuestionsCount] = useState(0);
   const focusToastTimerRef = useRef<number | null>(null);
   const pendingFocusSubjectRef = useRef<SubjectCode | null>(null);
   const pendingFocusModeRef = useRef<FocusMode | null>(null);
-  const router = useRouter();
   const pathname = usePathname();
 
   const loadShellData = useCallback(async () => {
@@ -89,6 +77,15 @@ export function AppShellClient({ children }: AppShellClientProps) {
     window.addEventListener(SHELL_DATA_CHANGED, onChanged);
     return () => window.removeEventListener(SHELL_DATA_CHANGED, onChanged);
   }, [loadShellData]);
+
+  const immersiveFocus =
+    pathname === "/focus/session" || pathname === "/focus/break";
+
+  useEffect(() => {
+    const openGrove = () => setGroveModalOpen(true);
+    window.addEventListener(OPEN_GROVE_MODAL, openGrove);
+    return () => window.removeEventListener(OPEN_GROVE_MODAL, openGrove);
+  }, []);
 
   useEffect(() => {
     const openTimer = () => setFocusModalOpen(true);
@@ -114,46 +111,9 @@ export function AppShellClient({ children }: AppShellClientProps) {
     };
   }, []);
 
-  const syncTasks = useCallback(async () => {
-    setTasks(await fetchTasks());
-  }, []);
-
-  useEffect(() => {
-    void syncTasks();
-    const onTasksChanged = () => void syncTasks();
-    window.addEventListener(TASKS_CHANGED, onTasksChanged);
-    return () => window.removeEventListener(TASKS_CHANGED, onTasksChanged);
-  }, [pathname, syncTasks]);
-
   useEffect(() => {
     setNavOpen(false);
-    setDockOpen(false);
   }, [pathname]);
-
-  const handleToggleTask = useCallback(
-    async (taskId: string) => {
-      const { tasks: nextTasks, justCompleted } =
-        await toggleTaskCompletion(taskId);
-      setTasks(nextTasks);
-      if (justCompleted) {
-        const nextUser = await awardTaskCompletionXp(25);
-        setDockStats(nextUser);
-        setHeaderStats(toShellStats(nextUser));
-      }
-      notifyShellDataChanged();
-      notifyTasksChanged();
-    },
-    [],
-  );
-
-  const handleAddTask = useCallback(
-    async (input: Parameters<typeof createTask>[0]) => {
-      const nextTasks = await createTask(input);
-      setTasks(nextTasks);
-      notifyTasksChanged();
-    },
-    [],
-  );
 
   const handleFocusSessionComplete = useCallback(
     async (
@@ -202,7 +162,9 @@ export function AppShellClient({ children }: AppShellClientProps) {
         `${ctx.duration}m Deep Focus ${ctx.treeLabel} complete${ctx.focusMode === "subject" ? ` · ${sub}` : ""}!`,
       );
     },
-    onSessionCompletedUi: () => setFocusModalOpen(true),
+    onSessionCompletedUi: () => {
+      if (!immersiveFocus) setFocusModalOpen(true);
+    },
   });
 
   useEffect(() => {
@@ -260,6 +222,10 @@ export function AppShellClient({ children }: AppShellClientProps) {
     );
   }
 
+  if (immersiveFocus) {
+    return <div className="min-h-screen bg-[#f8f5ef]">{children}</div>;
+  }
+
   return (
     <div className="flex min-h-screen bg-[#F8FAFC] text-[#1a2437] transition-colors duration-200 dark:bg-[#141c2b] dark:text-[#f4f7fb]">
       <SidebarNav
@@ -288,32 +254,12 @@ export function AppShellClient({ children }: AppShellClientProps) {
           focusTimerSubject={focusHeaderSubtitle}
           onFocusTimerClick={() => focusTimer.toggleFocus()}
           onOpenNav={() => setNavOpen(true)}
-          onOpenDock={() => setDockOpen(true)}
         />
 
-        <div className="flex min-h-0 flex-1">
-          <main className="min-w-0 flex-1 overflow-y-auto bg-[#F8FAFC] p-4 dark:bg-[#141c2b] sm:p-5 xl:p-6">
-            {children}
-          </main>
-          <ContextDock
-            className="sticky top-0 hidden h-[calc(100vh-4rem)] w-[320px] xl:flex"
-            tasks={tasks}
-            onToggleTask={(id) => void handleToggleTask(id)}
-            onAddTask={(input) => void handleAddTask(input)}
-          />
-        </div>
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[#F8FAFC] p-4 dark:bg-[#141c2b] sm:p-5 xl:p-6">
+          {children}
+        </main>
       </div>
-
-      <ContextDockSheet open={dockOpen} onClose={() => setDockOpen(false)}>
-        <ContextDock
-          className="h-full w-full border-l-0"
-          tasks={tasks}
-          onToggleTask={(id) => void handleToggleTask(id)}
-          onAddTask={(input) => {
-            void handleAddTask(input);
-          }}
-        />
-      </ContextDockSheet>
 
       <FloatingFocusBubble
         todayFocusMins={dockStats.todayFocusMins}

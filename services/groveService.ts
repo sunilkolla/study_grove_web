@@ -1,5 +1,7 @@
 import type { ForestTree, GroveBucket, SubjectCode } from "@/types";
 import { insertForestTree, loadForestTrees } from "./forestPersistence";
+import { botanicalSpeciesForMeditativeSession } from "@/lib/meditative/botanicalSpecies";
+import type { SanctuaryId } from "@/types/meditative";
 import type { FocusDuration } from "./focusService";
 import type { FocusMode } from "@/lib/focusPreferences";
 
@@ -8,7 +10,7 @@ export async function fetchForestTrees(): Promise<ForestTree[]> {
 }
 
 export function speciesForFocusSession(
-  durationMins: FocusDuration,
+  durationMins: 25 | 50,
   mode: FocusMode,
   subject?: SubjectCode,
 ): ForestTree["species"] {
@@ -28,7 +30,7 @@ export function speciesForFocusSession(
 }
 
 export function forestTreeFromFocusSession(
-  durationMins: FocusDuration,
+  durationMins: 25 | 50,
   mode: FocusMode,
   subject?: SubjectCode,
 ): ForestTree {
@@ -46,6 +48,30 @@ export function forestTreeFromFocusSession(
   };
 }
 
+export function forestTreeFromMeditativeSession(
+  durationMins: FocusDuration,
+  mode: FocusMode,
+  subject: SubjectCode | undefined,
+  sanctuaryId: SanctuaryId,
+  treeCountBefore: number,
+): ForestTree {
+  const groveBucket: GroveBucket =
+    mode === "custom" ? "CUSTOM" : (subject ?? "BIOLOGY");
+  const species = botanicalSpeciesForMeditativeSession(
+    sanctuaryId,
+    treeCountBefore,
+  );
+  return {
+    id: `tree-${Date.now()}`,
+    species,
+    durationMinutes: durationMins,
+    completedAt: "Just now",
+    xpEarned: durationMins >= 50 ? 150 : durationMins >= 40 ? 120 : 50,
+    subject: mode === "custom" ? undefined : subject,
+    groveBucket,
+  };
+}
+
 export async function recordForestTree(tree: ForestTree): Promise<void> {
   await insertForestTree(tree);
 }
@@ -57,9 +83,8 @@ export type SpeciesBreakdownRow = {
   species: string;
 };
 
-const BREAKDOWN_META: Record<
-  ForestTree["species"],
-  { name: string; xp: string; species: string }
+const BREAKDOWN_META: Partial<
+  Record<ForestTree["species"], { name: string; xp: string; species: string }>
 > = {
   "English Oak": {
     name: "Mature Oaks",
@@ -81,25 +106,31 @@ const BREAKDOWN_META: Record<
     xp: "+50 XP each",
     species: "Maths & Custom Sprints",
   },
+  Sakura: { name: "Sakura", xp: "+50 XP", species: "Sanctuary grove" },
+  Cedar: { name: "Cedar", xp: "+50 XP", species: "Sanctuary grove" },
+  Lotus: { name: "Lotus", xp: "+50 XP", species: "Sanctuary grove" },
+  Ginkgo: { name: "Ginkgo", xp: "+50 XP", species: "Sanctuary grove" },
+  Maple: { name: "Maple", xp: "+50 XP", species: "Sanctuary grove" },
+  Bamboo: { name: "Bamboo", xp: "+50 XP", species: "Sanctuary grove" },
 };
 
 export function breakdownForestBySpecies(
   trees: ForestTree[],
 ): SpeciesBreakdownRow[] {
-  const counts: Record<ForestTree["species"], number> = {
-    "English Oak": 0,
-    "Scots Pine": 0,
-    "Silver Birch": 0,
-    "Rowan Sapling": 0,
-  };
+  const counts = new Map<string, number>();
   for (const tree of trees) {
-    counts[tree.species] += 1;
+    counts.set(tree.species, (counts.get(tree.species) ?? 0) + 1);
   }
-  return (Object.keys(BREAKDOWN_META) as ForestTree["species"][])
-    .map((key) => ({
-      ...BREAKDOWN_META[key],
-      count: counts[key],
-    }))
+  return [...counts.entries()]
+    .map(([key, count]) => {
+      const meta = BREAKDOWN_META[key as ForestTree["species"]];
+      return {
+        name: meta?.name ?? key,
+        xp: meta?.xp ?? "+50 XP",
+        species: meta?.species ?? "Focus sessions",
+        count,
+      };
+    })
     .filter((row) => row.count > 0);
 }
 
