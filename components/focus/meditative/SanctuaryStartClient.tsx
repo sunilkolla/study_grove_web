@@ -24,6 +24,30 @@ import { VisualGroveFooter } from '@/components/meditative/VisualGroveFooter';
 import { CurrentStudyFocusChip } from '@/components/focus/meditative/CurrentStudyFocusChip';
 import type { CurrentStudyLabelInput } from '@/lib/topic/currentStudyLabel';
 
+const EnterFocusSessionLabel = ({
+  companionId,
+  companionName,
+  minutes,
+  iconSize,
+}: {
+  companionId: CompanionId;
+  companionName: string;
+  minutes: number;
+  iconSize: number;
+}) => (
+  <span className="inline-flex items-center gap-1.5">
+    <CompanionArtwork
+      companionId={companionId}
+      size={iconSize}
+      mood="calm"
+      className="shrink-0 drop-shadow-sm"
+    />
+    <span>
+      {minutes} min Focus Session
+    </span>
+  </span>
+);
+
 interface SanctuaryStartClientProps {
   state: MeditativeUiState;
   onSelectSanctuary: (id: SanctuaryId) => void;
@@ -264,10 +288,16 @@ export const SanctuaryStartClient: React.FC<SanctuaryStartClientProps> = ({
                           e.stopPropagation();
                           onBeginFocus();
                         }}
+                        aria-label={`${activeCompanion.name} ${state.selectedMinutes} minute focus session`}
                         className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#2F6B55] px-4 py-2 text-xs font-semibold text-[#FBF8F2] shadow-md transition-all hover:bg-[#265845] active:scale-[0.97] whitespace-nowrap shrink-0"
                       >
-                        <span>Enter {sanctuary.name}</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        <EnterFocusSessionLabel
+                          companionId={activeCompanion.id}
+                          companionName={activeCompanion.name}
+                          minutes={state.selectedMinutes}
+                          iconSize={30}
+                        />
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
                       </button>
                     )}
                   </div>
@@ -491,10 +521,16 @@ export const SanctuaryStartClient: React.FC<SanctuaryStartClientProps> = ({
             <button
               type="button"
               onClick={onBeginFocus}
+              aria-label={`Enter ${activeCompanion.name} ${state.selectedMinutes} minute focus session`}
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#2F6B55] px-5 py-2.5 text-sm font-semibold text-[#FBF8F2] transition-all duration-150 hover:bg-[#265845] active:scale-[0.98] whitespace-nowrap shrink-0"
             >
-              <span>Begin {state.selectedMinutes}-Min Session</span>
-              <ArrowRight className="h-4 w-4" />
+              <EnterFocusSessionLabel
+                companionId={activeCompanion.id}
+                companionName={activeCompanion.name}
+                minutes={state.selectedMinutes}
+                iconSize={32}
+              />
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
             </button>
           </div>
         </div>
