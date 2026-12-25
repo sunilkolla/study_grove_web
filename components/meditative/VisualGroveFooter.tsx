@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import type { GroveFooterTree } from "@/types/meditative";
 import { BotanicalArtwork } from "@/components/meditative/BotanicalArtwork";
+import { GroveStreakBadge } from "@/components/meditative/GroveStreakBadge";
 
 interface VisualGroveFooterProps {
   trees: GroveFooterTree[];
@@ -22,6 +23,9 @@ interface VisualGroveFooterProps {
   surfaceClassName?: string;
   textPrimaryClassName?: string;
   textMutedClassName?: string;
+  /** Current daily study streak (shows flame pill when set). */
+  streakDays?: number;
+  streakGoal?: number;
 }
 
 const CANOPY_SIZES = [36, 44, 38, 46, 40, 37] as const;
@@ -37,6 +41,8 @@ export const VisualGroveFooter: React.FC<VisualGroveFooterProps> = ({
   surfaceClassName,
   textPrimaryClassName,
   textMutedClassName,
+  streakDays,
+  streakGoal,
 }) => {
   const [hoveredTree, setHoveredTree] = useState<GroveFooterTree | null>(null);
 
@@ -77,16 +83,25 @@ export const VisualGroveFooter: React.FC<VisualGroveFooterProps> = ({
           </span>
         </div>
 
-        {onOpenGrove && (
-          <button
-            type="button"
-            onClick={onOpenGrove}
-            className={`inline-flex items-center gap-1 text-xs font-semibold transition-opacity hover:opacity-80 whitespace-nowrap shrink-0 ${primaryText}`}
-          >
-            <span>{actionLabel}</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        )}
+        <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
+          {typeof streakDays === "number" && (
+            <GroveStreakBadge
+              streakDays={streakDays}
+              streakGoal={streakGoal}
+              isDark={isDark}
+            />
+          )}
+          {onOpenGrove && (
+            <button
+              type="button"
+              onClick={onOpenGrove}
+              className={`inline-flex items-center gap-1 text-xs font-semibold transition-opacity hover:opacity-80 whitespace-nowrap shrink-0 ${primaryText}`}
+            >
+              <span>{actionLabel}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Miniature Botanical Horizon Strip */}

@@ -15,7 +15,6 @@ import {
   SHELL_DATA_CHANGED,
   notifyShellDataChanged,
 } from "@/lib/shellEvents";
-import { FloatingFocusBubble } from "@/components/focus/FloatingFocusBubble";
 import { FocusSessionToast } from "@/components/focus/FocusSessionToast";
 import { FocusTimerModal } from "@/components/focus/FocusTimerModal";
 import { useFocusTimer } from "@/components/focus/useFocusTimer";
@@ -260,20 +259,6 @@ export function AppShellClient({ children }: AppShellClientProps) {
           {children}
         </main>
       </div>
-
-      <FloatingFocusBubble
-        todayFocusMins={dockStats.todayFocusMins}
-        defaultDuration={focusTimer.selectedDuration}
-        focusMode={focusTimer.focusMode}
-        subjectLabel={
-          focusTimer.focusMode === "custom"
-            ? "Custom"
-            : subjectCodeToLabel(focusTimer.subject)
-        }
-        session={focusIsLive ? focusTimer.snapshot : null}
-        onToggle={() => focusTimer.toggleFocus()}
-        onOpenSettings={() => setFocusModalOpen(true)}
-      />
 
       <FocusSessionToast message={focusToast} />
 

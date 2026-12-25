@@ -55,7 +55,6 @@ interface SanctuaryStartClientProps {
   onSelectDuration: (minutes: number) => void;
   onSelectSubject: (subject: MeditativeSubjectId) => void;
   onSelectSound: (sound: SoundscapeId) => void;
-  onOpenGrove: () => void;
   onBeginFocus: () => void;
   currentStudy?: CurrentStudyLabelInput & { disabled?: boolean };
   onOpenCurrentStudy?: () => void;
@@ -68,7 +67,6 @@ export const SanctuaryStartClient: React.FC<SanctuaryStartClientProps> = ({
   onSelectDuration,
   onSelectSubject,
   onSelectSound,
-  onOpenGrove,
   onBeginFocus,
   currentStudy,
   onOpenCurrentStudy,
@@ -136,8 +134,7 @@ export const SanctuaryStartClient: React.FC<SanctuaryStartClientProps> = ({
           trees={state.trees}
           headline={`You have grown ${state.trees.length} trees in your garden`}
           helperText="Look how peaceful your forest is becoming — tap any tree to revisit it"
-          onOpenGrove={onOpenGrove}
-          actionLabel="Explore Full Garden"
+          streakDays={state.streakDays}
         />
 
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -145,8 +142,6 @@ export const SanctuaryStartClient: React.FC<SanctuaryStartClientProps> = ({
             <span>{state.yearGroup}</span>
             <span aria-hidden="true">·</span>
             <span>{state.curriculum} Curriculum</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{state.streakDays} Day Streak</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2">
@@ -324,8 +319,8 @@ export const SanctuaryStartClient: React.FC<SanctuaryStartClientProps> = ({
           })}
         </div>
 
-        {/* Quick Sanctuary Switcher Dots / Labels */}
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+        {/* Sanctuary slide indicators */}
+        <div className="mt-3 flex items-center justify-center gap-2">
           {SANCTUARIES.map((sanctuary) => {
             const selected = sanctuary.id === state.selectedSanctuary;
             return (
@@ -333,14 +328,14 @@ export const SanctuaryStartClient: React.FC<SanctuaryStartClientProps> = ({
                 key={sanctuary.id}
                 type="button"
                 onClick={() => onSelectSanctuary(sanctuary.id)}
-                className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                aria-label={sanctuary.name}
+                aria-current={selected ? 'true' : undefined}
+                className={`h-1 shrink-0 rounded-full border-0 p-0 transition-all duration-200 ${
                   selected
-                    ? 'bg-[#2F6B55] text-white'
-                    : 'bg-[#EFEAE0] text-[#5C5349] hover:bg-[#E4DDD0]'
+                    ? 'w-10 bg-[#2F6B55]'
+                    : 'w-6 bg-[#E4DDD0] hover:bg-[#D5CFC4]'
                 }`}
-              >
-                {sanctuary.name}
-              </button>
+              />
             );
           })}
         </div>

@@ -686,6 +686,7 @@ export const FocusSanctuaryClient: React.FC<FocusSanctuaryClientProps> = ({
           trees={state.trees}
           isDark={sanctuary.isDark}
           growingProgress={progressRatio}
+          streakDays={state.streakDays}
           surfaceClassName={`${sanctuary.surfaceBg} ${sanctuary.surfaceBorder}`}
           textPrimaryClassName={sanctuary.textPrimary}
           textMutedClassName={sanctuary.textMuted}

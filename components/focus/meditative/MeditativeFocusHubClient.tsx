@@ -22,7 +22,6 @@ import {
   saveMeditativePrefs,
 } from "@/lib/meditative/prefs";
 import { saveActiveSession } from "@/lib/meditative/sessionConfig";
-import { requestOpenGroveModal } from "@/lib/shellEvents";
 import type { ForestTree, UserStats } from "@/types";
 import type {
   CompanionId,
@@ -232,7 +231,6 @@ export function MeditativeFocusHubClient({
         onSelectSound={(sound: SoundscapeId) =>
           updatePrefs({ selectedSound: sound })
         }
-        onOpenGrove={requestOpenGroveModal}
         onBeginFocus={handleBeginFocus}
         currentStudy={currentStudyLabel}
         onOpenCurrentStudy={handleOpenCurrentStudy}
